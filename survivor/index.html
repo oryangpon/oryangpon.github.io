@@ -635,7 +635,7 @@ function stickyFire(w,dt,D,L,p,cdm,A,amt,E){const mb=1+.08*pl('memo'),n=(E===2?4
         const c=['#ffe14d','#ff7ab8','#7fe0ff'][i%3];burst(e.x,e.y,c,8,170);if(G.pring.length<40)G.pring.push({x:e.x,y:e.y,r:rr,t0:G.t,c});sfx('pop');q.st=2;q.t=cd}
       else{q.x+=dx/d*sp;q.y+=dy/d*sp}}
     else{const dx=ox-q.x,dy=oy-q.y,d=Math.hypot(dx,dy)||1,sp=950*dt;if(d<sp+4)q.st=0;else{q.x+=dx/d*sp;q.y+=dy/d*sp;q.a=Math.atan2(dy,dx)}}});
-  if(E===2){const D2=w.dg||(w.dg={t:0,br:2,bt:0,ba:0});D2.t+=dt;const R0=105*Math.sqrt(A),RM=190*Math.sqrt(A);
+  if(E===2){const D2=w.dg||(w.dg={t:0,br:2,bt:0,ba:0});D2.t+=dt;const R0=105*Math.sqrt(A),RM=340*Math.sqrt(A);
     if(!D2.ch){D2.ch=[];for(let k=0;k<12;k++)D2.ch.push([p.x-k*14,p.y-8])}
     let tx,ty;if(PTR.mouse&&performance.now()-PTR.t<4000){const mx=p.x-W/2+PTR.x,my=p.y-H/2+PTR.y,dx=mx-p.x,dy=my-p.y,dd=Math.hypot(dx,dy)||1,k=Math.min(1,RM/dd);tx=p.x+dx*k+Math.cos(D2.t*4)*14;ty=p.y+dy*k+Math.sin(D2.t*5)*14}
     else{const a=D2.t*1.5;tx=p.x+Math.cos(a)*R0;ty=p.y-8+Math.sin(a)*R0*.75}
@@ -1439,7 +1439,7 @@ function draw(){
   if(p.ss.freeze>0){ctx.save();ctx.fillStyle='rgba(180,230,255,.38)';ctx.strokeStyle='#dff4ff';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(p.x-18,p.y+20);ctx.lineTo(p.x-22,p.y-20);ctx.lineTo(p.x-6,p.y-44);ctx.lineTo(p.x+14,p.y-36);ctx.lineTo(p.x+22,p.y-4);ctx.lineTo(p.x+16,p.y+22);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore()}
   ctx.globalCompositeOperation='lighter';
   {const sw2=wOf('sticky');if(sw2)drawSticky(sw2)}
-  {const sw3=wOf('sticky');if(sw3&&sw3.segs&&PTR.mouse&&performance.now()-PTR.t<4000){const RM=190*Math.sqrt(st.area());ctx.save();ctx.strokeStyle='rgba(255,210,63,.25)';ctx.setLineDash([6,8]);ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(p.x,p.y,RM,0,TAU);ctx.stroke();ctx.setLineDash([]);ctx.restore()}}
+  {const sw3=wOf('sticky');if(sw3&&sw3.segs&&PTR.mouse&&performance.now()-PTR.t<4000){const RM=340*Math.sqrt(st.area());ctx.save();ctx.strokeStyle='rgba(255,210,63,.25)';ctx.setLineDash([6,8]);ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(p.x,p.y,RM,0,TAU);ctx.stroke();ctx.setLineDash([]);ctx.restore()}}
   const cw=wOf('compass');if(cw&&cw.rings){for(const [n,R,sp,dir] of cw.rings){
     ctx.strokeStyle=cw.evo?'rgba(255,210,63,.14)':'rgba(63,216,255,.12)';ctx.lineWidth=10;ctx.beginPath();ctx.arc(p.x,p.y,R,0,TAU);ctx.stroke();
     for(let i=0;i<n;i++){const a=cw.ang*sp*dir+i/n*TAU,x=p.x+Math.cos(a)*R,y=p.y+Math.sin(a)*R;
