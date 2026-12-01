@@ -4,4 +4,8 @@
     <loc>https://oryangpon.github.io/</loc>
     <changefreq>weekly</changefreq>
   </url>
+  <url>
+    <loc>https://oryangpon.github.io/survivor/</loc>
+    <changefreq>weekly</changefreq>
+  </url>
 </urlset>
