@@ -30,6 +30,7 @@ button:active{transform:scale(.97)}
 button:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
 .big{font:400 26px/1 "Black Han Sans",sans-serif;color:#120f18;background:var(--lime);border-color:var(--lime);min-height:58px;padding:10px 34px;box-shadow:0 0 24px rgba(198,244,50,.45)}
 .big:hover{border-color:#fff}
+#rrBtn:disabled{opacity:.35;cursor:default}
 .ov{position:fixed;inset:0;display:grid;place-items:center;padding:16px;background:rgba(8,7,12,.8);z-index:10;overflow-y:auto}
 .panel{background:var(--panel);border:2px solid var(--line);border-radius:16px;padding:24px;width:min(780px,100%);text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.6)}
 h1{font:400 clamp(44px,10vw,86px)/1 "Black Han Sans",sans-serif;margin:0 0 4px;letter-spacing:-.01em;color:#fff;text-shadow:0 0 18px rgba(255,46,77,.55)}
@@ -103,7 +104,7 @@ h2{font:400 32px/1.1 "Black Han Sans",sans-serif;margin:0 0 14px;color:#fff}
   <div class="row"><button id="start" class="big" type="button">출격</button><button id="dexBtn" type="button">증강 도감</button></div>
   <p class="hint">시작 무기 1차 각성 → <b style="color:var(--sun)">각성</b>, 시작 무기 2차 각성 → <b style="color:var(--sun)">최종폼</b> · 캐릭터에 마우스를 올리면 최종폼 미리보기</p>
   <p class="hint" id="best"></p>
-  <p class="hint">PC: WASD/방향키 이동 · P 일시정지 · 1/2/3 증강 선택 &nbsp;|&nbsp; 폰: 화면을 끌어서 이동<br>무기 4개 · 아이템 4개까지. 무기 Lv6 + 짝 아이템 → <b style="color:var(--sun)">1차 각성</b>, 짝 아이템 MAX + 15분 이후 보스 상자 → <b style="color:var(--sun)">2차 각성</b>. 무기 4개 모두 가능.</p>
+  <p class="hint">PC: WASD/방향키 이동 · P 일시정지 · 1/2/3 증강 선택 · R 리롤(증강마다 1회) &nbsp;|&nbsp; 폰: 화면을 끌어서 이동<br>무기 4개 · 아이템 4개까지. 무기 Lv6 + 짝 아이템 → <b style="color:var(--sun)">1차 각성</b>, 짝 아이템 MAX + 15분 이후 보스 상자 → <b style="color:var(--sun)">2차 각성</b>. 무기 4개 모두 가능.</p>
  </div>
 </div>
 
@@ -119,7 +120,7 @@ h2{font:400 32px/1.1 "Black Han Sans",sans-serif;margin:0 0 14px;color:#fff}
  <div class="panel">
   <h2 id="lvTitle">증강 선택</h2>
   <div class="cards" id="cards"></div>
-  <div class="row" style="margin-top:12px"><button id="dexBtn3" type="button" style="min-height:38px;font-size:15px">도감 보기 · 덱 짜기</button></div>
+  <div class="row" style="margin-top:12px"><button id="rrBtn" type="button" style="min-height:38px;font-size:15px">리롤 [R]</button><button id="dexBtn3" type="button" style="min-height:38px;font-size:15px">도감 보기 · 덱 짜기</button></div>
  </div>
 </div>
 
@@ -555,7 +556,8 @@ function cardInfo(o){
 }
 function openLevel(){
   const chest=G.chestPending>0;G.state='lv';$('lvTitle').textContent=chest?'보스 상자':'증강 선택';sfx(chest?'chest':'lv');
-  curOpts=options(chest);const box=$('cards');box.replaceChildren();
+  G.rrLeft=1;G.lvChest=chest;curOpts=options(chest);drawCards()}
+function drawCards(){const box=$('cards'),rb=$('rrBtn');rb.disabled=!G.rrLeft;rb.textContent=G.rrLeft?'리롤 1회 [R]':'리롤 사용함';box.replaceChildren();
   curOpts.forEach((o,i)=>{const I=cardInfo(o),b=document.createElement('button');b.type='button';b.className='card r'+I.r;
     b.innerHTML=IC(I.ic);const t=document.createElement('span');t.className='txt';
     const rr=document.createElement('span');rr.className='rar';rr.textContent=I.rar;
@@ -563,6 +565,7 @@ function openLevel(){
     t.append(rr,n1,tg,pd,kb);b.append(t);b.onclick=()=>choose(i);box.append(b)});
   $('lv').hidden=false;setTimeout(()=>{const f=box.querySelector('button');f&&f.focus({preventScroll:true})},50);
 }
+function reroll(){if(!G||G.state!=='lv'||!G.rrLeft)return;G.rrLeft=0;sfx('lv');curOpts=options(G.lvChest);drawCards()}
 function choose(i){
   const o=curOpts[i];if(!o||G.state!=='lv')return;let fxReq=null;
   if(o.kind==='heal')heal(25);
@@ -992,7 +995,7 @@ function buildChars(){
 try{charIdx=Math.min(2,Math.max(0,+(localStorage.getItem('ds-char')||0)))}catch(e){}
 buildChars();showMenu();
 $('start').onclick=()=>{sfx('gem');newGame()};
-const openDex=()=>{buildDex();$('dex').hidden=false;$('dexClose').focus()};$('dexBtn').onclick=openDex;$('dexBtn2').onclick=openDex;$('dexBtn3').onclick=openDex;$('dexClose').onclick=()=>{$('dex').hidden=true};
+const openDex=()=>{buildDex();$('dex').hidden=false;$('dexClose').focus()};$('dexBtn').onclick=openDex;$('dexBtn2').onclick=openDex;$('dexBtn3').onclick=openDex;$('rrBtn').onclick=reroll;$('dexClose').onclick=()=>{$('dex').hidden=true};
 $('again').onclick=()=>newGame();$('toMenu').onclick=showMenu;
 $('resume').onclick=()=>pause(false);$('quit').onclick=showMenu;$('pauseBtn').onclick=()=>pause(true);
 const muteLbl=()=>{$('mute').textContent=muted?'소리 켜기':'소리 끄기'};muteLbl();
@@ -1001,6 +1004,7 @@ addEventListener('keydown',e=>{
   if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code))e.preventDefault();
   keys[e.code]=true;
   if(G&&G.state==='lv'&&['Digit1','Digit2','Digit3'].includes(e.code))choose(+e.code.slice(5)-1);
+  if(G&&G.state==='lv'&&e.code==='KeyR'&&$('dex').hidden)reroll();
   if(e.code==='KeyP'||e.code==='Escape'){if(!$('dex').hidden){$('dex').hidden=true;return}if(G&&(G.state==='play'||G.state==='count'))pause(true);else if(G&&G.state==='pause')pause(false)}
 });
 addEventListener('keyup',e=>{keys[e.code]=false});
