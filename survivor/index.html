@@ -320,7 +320,7 @@ const PASS={
 };
 const CHARS=[
   {id:'pen',n:'연필',col:'#ffd23f',w:'pencil',bonus:'공격력 +15% · 쿨다운 -6%',apply:p=>{p.bDmg=.15;p.bCd=.06}},
-  {id:'era',n:'지우개',col:'#ff4f8b',w:'eraser',bonus:'체력 +40 · 방어 +2 · 재생 +0.25/초 · 범위 +10%',apply:p=>{p.maxhp+=40;p.hp+=40;p.bArm=2;p.bArea=.1;p.bReg=.25}},
+  {id:'era',n:'지우개',col:'#ff4f8b',w:'eraser',bonus:'체력 +40 · 방어 +2 · 재생 +0.25/초 · 범위 +10% · 이속 -10%',apply:p=>{p.maxhp+=40;p.hp+=40;p.bArm=2;p.bArea=.1;p.bReg=.25;p.bSpd=-.1}},
   {id:'cmp',n:'컴퍼스',col:'#3fd8ff',w:'compass',bonus:'이속 +15% · 범위 +15% · 줍기 +40%',apply:p=>{p.bSpd=.15;p.bArea=.15;p.bMag=.4}},
   {id:'post',n:'포스트잇',col:'#ffe14d',w:'sticky',bonus:'사역마 +1 · 쿨다운 -5% · 레벨업 직후 1.5초 무적',apply:p=>{p.bPet=1;p.bCd=.05;p.bLvI=1.5}},
   {id:'cut',n:'수호자',col:'#9fdcff',w:'cutter',lock:'cut',bonus:'치명타 +10% · 치명타 2.3배 · 이속 +10% · 체력 +20',apply:p=>{p.bCrit=.1;p.bCritD=.3;p.bSpd=.1;p.maxhp+=20;p.hp+=20}}
