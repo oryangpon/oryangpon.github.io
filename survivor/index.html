@@ -509,8 +509,8 @@ const MIN=()=>G.t/60;
 function spawn(type,x,y,mul=1){
   const T=ETYPE[type],d=MIN(),ez=Math.max(0,1-Math.abs(d-8.5)/5),hm=(1+.3*d+.03*d*d+.0015*d*d*d)*(1-.22*ez),p=P();
   if(x==null){const a=rnd(0,TAU),r=Math.hypot(W,H)/2+60;x=p.x+Math.cos(a)*r;y=p.y+Math.sin(a)*r}
-  const hp=(T.boss?T.hp*(1+d*.15)*mul*((type==='king'||type==='exec')?1+.25*G.weapons.filter(w=>w.evo===2).length:1):T.hp*hm)*AD().ehp;
-  const e={type,x,y,r:T.r,hp,max:hp,spd:T.spd*(T.boss?(mul>1?1.15:1):1+Math.min(.4,d*.02)),dmg:T.dmg*(1+d/9)*(T.boss?(mul>1?1.15:.85):.85)*AD().edm,xp:T.xp,spr:T.spr?SPR[T.spr]:null,col:T.col,kb:T.kb??1,boss:T.boss||0,vx:0,vy:0,flash:0,cdc:0,shot:rnd(1,2.5),bob:rnd(0,TAU),dead:false,shoot:T.shoot,touch:T.touch,mul};
+  const bk=(type==='king'||type==='exec')?.3:.3,pw=(G.weapons.filter(w=>w.evo>=1).length+G.weapons.filter(w=>w.evo===2).length)*bk,hp=(T.boss?T.hp*(1+d*.15)*mul*(1+pw):T.hp*hm*((type==='spit'||type==='frost')?1+pw*.4:1))*AD().ehp;
+  const e={type,x,y,r:T.r,hp,max:hp,spd:T.spd*(T.boss?(mul>1?1.15:1):1+Math.min(.4,d*.02)),dmg:T.dmg*(1+d/9)*(T.boss?(mul>1?1:.85):.85)*AD().edm,xp:T.xp,spr:T.spr?SPR[T.spr]:null,col:T.col,kb:T.kb??1,boss:T.boss||0,vx:0,vy:0,flash:0,cdc:0,shot:rnd(1,2.5),bob:rnd(0,TAU),dead:false,shoot:T.shoot,touch:T.touch,mul};
   if(T.boss){e.st='chase';e.stT=1.5;e.cnt=0;e.sa=0;e.ang=0;e.name=T.name+(mul>1?' · 강화':'');e.sub=T.sub}
   else if(type!=='rage'&&Math.random()<Math.min(.12,Math.max(0,(d-6)*.007))){e.rage=1e9;e.bers=1;e.hp*=1.6;e.max=e.hp;e.spd*=.85;e.xp*=2}
   G.e.push(e);return e;
@@ -543,7 +543,7 @@ function ebShot(x,y,a,sp,dmg,eff,r,col,bl){G.eb.push({bb:1,x,y,vx:Math.cos(a)*sp
 function setTel(e,t,dur){e.tel=t;e.telD=dur;e.stT=dur}
 function bossAI(e,dt,p){
   if(e.type==='exec'){execAI(e,dt,p);return}
-  const dx=p.x-e.x,dy=p.y-e.y,d=Math.hypot(dx,dy)||1,ang=Math.atan2(dy,dx),hpR=e.hp/e.max,kingB=e.type==='king',bph=hpR>.66?1:hpR>.33?2:3,enr=e.mul>1?bph>=2:bph===3;
+  const dx=p.x-e.x,dy=p.y-e.y,d=Math.hypot(dx,dy)||1,ang=Math.atan2(dy,dx),hpR=e.hp/e.max,kingB=e.type==='king',bph=hpR>.66?1:hpR>.33?2:3,enr=e.mul>1&&bph>=2;
   e.stT-=dt;let mvx=0,mvy=0;
   if(!kingB&&bph!==(e.bph||1)){e.bph=bph;e.invU=G.t+.9;G.eb=G.eb.filter(b=>!b.bb);G.dz=[];G.dc=[];e.st='chase';e.stT=1.2;e.tel=null;e.spd*=1.1;if(bph===3)e.raged=1;G.cutin={t:0,dur:1.4,tt:bph+'페이즈',sub:e.name+(bph===2?' · 패턴 변화':' · 전력 해방'),col:e.col};G.shake=12;G.flash=.35;sfx('evo');burst(e.x,e.y,e.col,36,300,true)}
   if(kingB&&hpR<.33&&!e.raged){e.raged=1;e.spd*=1.2}
@@ -862,6 +862,7 @@ function options(chest){
   for(const id in PASS){if(hid&&id==='refill')continue;const l=pl(id);if(l&&l<PASS[id].max)o.push({kind:'p',id,up:true,wt:2});else if(!l&&np<MAXP)o.push({kind:'p',id,up:false,wt:1.3})}
   while(res.length<3&&o.length){let s=o.reduce((a,x)=>a+x.wt,0),r=Math.random()*s,i=0;for(;i<o.length;i++){if((r-=o[i].wt)<=0)break}res.push(o.splice(Math.min(i,o.length-1),1)[0])}
   const sc=['whet','grit','focus'].filter(k=>!(k==='focus'&&G.sb.cd>=.24)&&!(k==='whet'&&G.sb.dmg>=.599)&&!(k==='grit'&&(G.sb.hp||0)>=100));while(res.length<3&&sc.length)res.push({kind:'stat',id:sc.splice(Math.floor(Math.random()*sc.length),1)[0]});
+  {const RG=['pencil','ruler','beam','ink','sticky'],hasR=G.weapons.some(w=>RG.includes(w.id));if(!chest&&G.t>=200&&!hasR&&G.weapons.length<MAXW&&!res.some(o=>o.kind==='w'&&RG.includes(o.id))){const c=RG.filter(id=>!lvOf(id));if(c.length){const o={kind:'w',id:c[Math.floor(Math.random()*c.length)],up:false,wt:2};let k=res.length-1;while(k>0&&res[k].kind==='evo')k--;if(res.length<3)res.push(o);else res[k]=o}}}
   if(!res.length)res.push({kind:'heal'});
   return res;
 }
