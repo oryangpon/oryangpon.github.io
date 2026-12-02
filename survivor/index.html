@@ -542,9 +542,9 @@ function spawner(dt){
     let q=Math.random()*w.reduce((a,x)=>a+x[1],0),ty='blob';for(const [k,v] of w){if((q-=v)<=0){ty=k;break}}spawn(ty)}
 }
 function startBoss(kind,mul){
-  const p=P(),big=kind==='king'||kind==='exec',R=big?1e6:430;
-  G.arena={x:p.x,y:p.y,R,grow:0,fade:0,big};
-  if(big){G.shake=12}else for(const e of G.e){if(e.boss||e.dead)continue;if(Math.hypot(e.x-p.x,e.y-p.y)<R+60){e.dead=true;burst(e.x,e.y,e.col,3,90)}}
+  const p=P(),big=kind==='king'||kind==='exec',R=kind==='exec'?760:kind==='king'?580:430;
+  G.arena={x:p.x,y:p.y,R,grow:0,fade:0,big:false};
+  if(big)G.shake=12;for(const e of G.e){if(e.boss||e.dead)continue;e.dead=true;if(G.parts.length<450&&Math.hypot(e.x-p.x,e.y-p.y)<900)burst(e.x,e.y,e.col,3,90)}G.e=G.e.filter(e=>!e.dead);G.spawnAcc=0;
   G.eb=[];G.hz=G.hz.filter(h=>Math.hypot(h.x-p.x,h.y-p.y)>R+40);heal(P().maxhp*(kind==='exec'?.5:.25));
   const a=rnd(0,TAU),bd=big?300:R*.55,b=spawn(kind,p.x+Math.cos(a)*bd,p.y+Math.sin(a)*bd,mul);G.arena.boss=b;
   G.state='intro';G.intro={t:0,dur:kind==='exec'?6.2:big?3.2:2.8,e:b,rs:kind==='exec'?2.5:0};if(kind==='exec'){sfx('void');G.intro.cr=mkCracks(14)}else sfx('boss');
@@ -872,7 +872,7 @@ function runEvent(ev,d){const p=P();
 const AUG={sharp:['날카로운 심','치명타 확률 +8%','refill'],cover:['두꺼운 표지','방어력 +2','board'],speed:['속독','경험치 +15%','copy'],reach:['긴 팔','범위 +12%','lens'],quick:['빠른 손','쿨다운 -6%','glass'],lace:['운동화 끈','이동 속도 +8%','shoes'],pmag:['자석 필통','줍기 범위 +40%','magnet'],kit:['응급 키트','최대 체력 +25, 즉시 25 회복','lunch'],flow:['연속 필기','공격력 +10%','lead'],calm:['분노 조절','광폭화 몹에게 피해 +25%','refill'],study:['보스 연구','보스에게 피해 +12%','memo'],ghost:['잔상','피격 후 무적 시간 +0.3초','band'],grit:['마지막 힘','체력 30% 이하일 때 공격력 +25%','heal'],push:['밀어내기','넉백 +30%','ruler'],star:['작은 별똥','5초마다 적 2명에게 낙뢰 (30 피해)','beam'],drop:['잉크 방울','처치 시 10% 확률로 작은 폭발 (25 피해)','ink'],regen:['재생 노트','초당 체력 +0.3 회복','band'],cheer:['응원','레벨업 직후 2초 무적','sticky']};
 function bossZone(e,dt,p){if(e.dead||(e.invU||0)>G.t)return;const big=e.boss>=2,hpR=e.hp/e.max,ph=hpR>.66?1:hpR>.33?2:3,col={scis:'#ff8a3d',tack:'#c6f432',stap:'#7fe8ff',king:'#ffffff',exec:'#ff3d2e'}[e.type]||'#ff2e4d';
   e.zT=(e.zT??3)-dt;if(e.zT<=0){e.zT=(big?3:4.2)-ph*.35;const n=(big?3:2)+ph-1,vx=p.moving?p.fx:0,vy=p.moving?p.fy:0,R=(big?85:70);
-    for(let i=0;i<n&&G.bz.length<22;i++){const lead=i===0?140:rnd(60,260),a=i===0?0:rnd(0,TAU),x=p.x+vx*lead+(i?Math.cos(a)*lead:0),y=p.y+vy*lead+(i?Math.sin(a)*lead:0);G.bz.push({x,y,r:R*rnd(.85,1.2),t:0,tel:.9,dur:big?8:6,dmg:e.dmg*.4,col})}}
+    for(let i=0;i<n&&G.bz.length<(big?14:10);i++){const lead=i===0?140:rnd(60,260),a=i===0?0:rnd(0,TAU),x=p.x+vx*lead+(i?Math.cos(a)*lead:0),y=p.y+vy*lead+(i?Math.sin(a)*lead:0);G.bz.push({x,y,r:R*rnd(.85,1.2),t:0,tel:.9,dur:big?6:5,dmg:e.dmg*.4,col})}}
   const d=Math.hypot(p.x-e.x,p.y-e.y);if(d>(big?460:400)&&!(e.z>5)){e.lsh=(e.lsh||0)+dt;if(e.lsh>1.6){e.lsh=0;const a=rnd(0,TAU),nx=p.x+Math.cos(a)*170,ny=p.y+Math.sin(a)*170;burst(e.x,e.y,col,18,240,true);e.x=nx;e.y=ny;e.vx=e.vy=0;burst(nx,ny,col,24,300,true);G.shake=Math.max(G.shake,10);sfx('boom');G.bz.push({x:nx,y:ny,r:big?150:120,t:0,tel:.35,dur:.6,dmg:e.dmg*.8,col});toast(big?'도망칠 곳은 없다':'보스가 쫓아왔다')}}else e.lsh=Math.max(0,(e.lsh||0)-dt)}
 function drawBz(){for(const z of G.bz){ctx.save();if(z.t<z.tel){const k=z.t/z.tel;ctx.globalAlpha=.25+.35*k;ctx.strokeStyle=z.col;ctx.lineWidth=2;ctx.setLineDash([8,6]);ctx.beginPath();ctx.arc(z.x,z.y,z.r,0,TAU);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle=hexA(z.col,.18);ctx.beginPath();ctx.arc(z.x,z.y,z.r*k,0,TAU);ctx.fill()}
   else{const left=z.tel+z.dur-z.t,a=Math.min(1,left/.5);ctx.globalAlpha=.85*a;jag(ctx,z.x,z.y,z.r,11,z.r*.12,z.x*.013);ctx.fillStyle='rgba(30,6,12,.72)';ctx.fill();ctx.strokeStyle=z.col;ctx.lineWidth=2.5;ctx.shadowColor=z.col;ctx.shadowBlur=14;ctx.stroke();ctx.shadowBlur=0;ctx.globalAlpha=.5*a*(.6+.4*Math.sin(G.t*6+z.x));ctx.fillStyle=hexA(z.col,.25);ctx.beginPath();ctx.arc(z.x,z.y,z.r*.6,0,TAU);ctx.fill()}ctx.restore()}}
