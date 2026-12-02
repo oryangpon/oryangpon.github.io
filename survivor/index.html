@@ -288,7 +288,7 @@ const ICON={
 const WEAP={
   pencil:{n:'연필 던지기',d:['가장 가까운 적에게 연필을 꽂는다','연필 +1','관통 +1, 공격력 +4','연필 +1','관통 +1, 공격력 +4','연필 +1, 공격력 +4, 연사 +5%'],
     cnt:[1,2,2,3,3,4],dmg:[13,13,17,17,21,25],prc:[1,1,2,2,3,3],cd:[.8,.8,.78,.76,.74,.7],
-    evo:{n:'샤프 난사',need:'lead',d:'0.12초마다 샤프심을 기관총처럼 난사. 관통 4'},evo2:{n:'흑연 참격',d:'샤프심 2줄 난사(관통 5) + 1.6초마다 모든 적을 꿰뚫는 거대 흑연 검기'}},
+    evo:{n:'샤프 난사',need:'lead',d:'0.18초마다 샤프심을 기관총처럼 난사. 관통 3'},evo2:{n:'흑연 참격',d:'샤프심 2줄 난사(관통 4) + 1.6초마다 모든 적을 꿰뚫는 거대 흑연 검기'}},
   eraser:{n:'지우개 장막',d:['주변 낙서를 지우며 살짝 밀치고 느리게 만든다','범위 +12%, 공격력 +1','공격력 +1, 속도 +7%','범위 +15%, 공격력 +1','공격력 +2, 슬로우 강화','범위 +15%, 공격력 +2'],
     rad:[70,78,78,90,90,104],dmg:[6,7,8,9,11,13],cd:[.45,.45,.42,.4,.38,.35],
     evo:{n:'백지화',need:'band',d:'범위 130으로 확장, 지운 만큼 체력을 아주 조금 흡수'},evo2:{n:'완전 소거',d:'범위 150, 3초마다 소거 파동: 주변 적에게 큰 피해 + 적 탄환 전부 삭제'}},
@@ -303,7 +303,7 @@ const WEAP={
     evo:{n:'먹물 소용돌이',need:'magnet',d:'웅덩이 3개가 적을 빨아들이며 녹인다. 범위 85'},evo2:{n:'먹물 해일',d:'웅덩이 4개(범위 100)가 강하게 빨아들이고 끝날 때 폭발'}},
   beam:{n:'형광펜 레이저',d:['적을 일직선으로 꿰뚫는 형광 광선','공격력 +8','레이저 +1','공격력 +10, 굵기 +20%','레이저 +1','공격력 +12, 쿨다운 -12%'],
     cnt:[1,1,2,2,3,3],dmg:[28,36,36,46,46,58],w:[18,18,20,24,24,26],cd:[2.9,2.8,2.7,2.6,2.5,2.2],
-    evo:{n:'형광 폭풍',need:'copy',d:'6방향 회전 광선이 계속 휩쓴다'},evo2:{n:'형광 초신성',d:'8방향 초대형 회전 광선, 공격력 56'}},
+    evo:{n:'형광 폭풍',need:'copy',d:'6방향 회전 광선이 계속 휩쓴다'},evo2:{n:'형광 초신성',d:'8방향 초대형 회전 광선, 공격력 40'}},
   sticky:{n:'포스트잇 사역마',d:['종이 새 사역마들이 주위를 돌다 적에게 날아가 붙어 터진다','공격력 +4','사역마 +1','공격력 +4, 폭발 범위 +15%','사역마 +1, 공격 속도 +10%','공격력 +6, 사역마 +1'],
     cnt:[2,2,3,3,4,5],dmg:[15,19,19,23,23,29],rad:[38,38,38,44,44,48],cd:[1.45,1.4,1.35,1.3,1.18,1.1],
     evo:{n:'종이학 편대',need:'memo',d:'종이학 사역마 6마리. 터질 때 포스트잇이 붙어 적을 둔화시키고, 폭발 범위 60. 공격력 30'},evo2:{n:'종이 용',d:'사역마가 합쳐져 거대한 종이 용이 된다. 용은 마우스 커서를 따라 주변 원 안을 날아다닌다(모바일은 자동 선회). 닿는 적에게 지속 피해 + 3초마다 화염 브레스(공격력 78). 사역마 4마리 유지'}},
@@ -507,9 +507,9 @@ const ETYPE={
 };
 const MIN=()=>G.t/60;
 function spawn(type,x,y,mul=1){
-  const T=ETYPE[type],d=MIN(),ez=Math.max(0,1-Math.abs(d-8.5)/5),hm=(1+.3*d+.03*d*d+.0015*d*d*d)*(1-.22*ez),p=P();
+  const T=ETYPE[type],d=MIN(),pwr=G.weapons.reduce((a,w)=>a+(w.evo===2?2:w.evo?1:0),0),ez=Math.max(0,1-Math.abs(d-8.5)/5)*Math.max(0,1-pwr/3),hm=(1+.3*d+.03*d*d+.0015*d*d*d)*(1-.22*ez),p=P();
   if(x==null){const a=rnd(0,TAU),r=Math.hypot(W,H)/2+60;x=p.x+Math.cos(a)*r;y=p.y+Math.sin(a)*r}
-  const bk=(type==='king'||type==='exec')?.3:.3,pw=(G.weapons.filter(w=>w.evo>=1).length+G.weapons.filter(w=>w.evo===2).length)*bk,hp=(T.boss?T.hp*(1+d*.15)*mul*(1+pw):T.hp*hm*((type==='spit'||type==='frost')?1+pw*.4:1))*AD().ehp;
+  const bk=(type==='king'||type==='exec')?.3:.3,pw=(G.weapons.filter(w=>w.evo>=1).length+G.weapons.filter(w=>w.evo===2).length)*bk,hp=(T.boss?T.hp*(1+d*.15)*mul*(1+pw):T.hp*hm*(1+pw*.2)*((type==='spit'||type==='frost')?1+pw*.4:1))*AD().ehp;
   const e={type,x,y,r:T.r,hp,max:hp,spd:T.spd*(T.boss?(mul>1?1.15:1):1+Math.min(.4,d*.02)),dmg:T.dmg*(1+d/9)*(T.boss?(mul>1?1:.85):.85)*AD().edm,xp:T.xp,spr:T.spr?SPR[T.spr]:null,col:T.col,kb:T.kb??1,boss:T.boss||0,vx:0,vy:0,flash:0,cdc:0,shot:rnd(1,2.5),bob:rnd(0,TAU),dead:false,shoot:T.shoot,touch:T.touch,mul};
   if(T.boss){e.st='chase';e.stT=1.5;e.cnt=0;e.sa=0;e.ang=0;e.name=T.name+(mul>1?' · 강화':'');e.sub=T.sub}
   else if(type!=='rage'&&Math.random()<Math.min(.12,Math.max(0,(d-6)*.007))){e.rage=1e9;e.bers=1;e.hp*=1.6;e.max=e.hp;e.spd*=.85;e.xp*=2}
@@ -525,7 +525,7 @@ function spawner(dt){
     }}
   if(G.kingDown||G.dread||(G.arena&&!G.arena.open))return;
   if(G.e.length>Math.min(440,(45+t*.5)*(G.rrMob?1.1:1)))return;
-  const ez=Math.max(0,1-Math.abs(d-8.5)/5),rate=Math.min(18,.65+d*.9+.02*d*d)*(1-.25*ez);G.spawnAcc+=dt*rate*(G.arena?.6:1)*(G.rrMob?1.1:1);
+  const pwr=G.weapons.reduce((a,w)=>a+(w.evo===2?2:w.evo?1:0),0),ez=Math.max(0,1-Math.abs(d-8.5)/5)*Math.max(0,1-pwr/3),rate=Math.min(18,.65+d*.9+.02*d*d)*(1-.25*ez)*(1+.04*pwr);G.spawnAcc+=dt*rate*(G.arena?.6:1)*(G.rrMob?1.1:1);
   while(G.spawnAcc>=1){G.spawnAcc--;const w=[['blob',1]];
     if(d>1)w.push(['fast',Math.min(.9,(d-1)/2)]);if(d>3)w.push(['tank',Math.min(.4,(d-3)/8)]);if(d>4)w.push(['spit',Math.min(.3,(d-4)/8)]);
     if(d>6)w.push(['glue',Math.min(.3,(d-6)/8)]);if(d>9)w.push(['frost',Math.min(.25,(d-9)/8)]);if(d>12)w.push(['bomb',Math.min(.35,(d-12)/6)]);if(d>7)w.push(['rage',Math.min(.16,(d-7)/12)]);
@@ -721,8 +721,8 @@ function fire(w,dt){
     if(E&&n)heal(Math.min(.12,n*.006));w.pulse=.2;return;
   }
   if(w.id==='pencil'){
-    const rp=p.relic&&p.kind==='pen';if(E){w.t=.12*cdm;const n=(E===2?2:1)+amt,ts=nearest(3,650);for(let i=0;i<n;i++){const e=ts[i%Math.max(1,ts.length)];const a=(e?Math.atan2(e.y-p.y,e.x-p.x):Math.atan2(p.fy,p.fx))+rnd(-.08,.08);
-      G.proj.push({k:'pencil',evo:E,x:p.x,y:p.y,vx:Math.cos(a)*780,vy:Math.sin(a)*780,a,r:6,dmg:E===2?20:18,prc:(E===2?5:4)+(rp?2:0),life:1,hit:new Set()})}sfx('shot');return}
+    const rp=p.relic&&p.kind==='pen';if(E){w.t=(E===2?.16:.18)*cdm;const n=(E===2?2:1)+amt,ts=nearest(3,650);for(let i=0;i<n;i++){const e=ts[i%Math.max(1,ts.length)];const a=(e?Math.atan2(e.y-p.y,e.x-p.x):Math.atan2(p.fy,p.fx))+rnd(-.08,.08);
+      G.proj.push({k:'pencil',evo:E,x:p.x,y:p.y,vx:Math.cos(a)*780,vy:Math.sin(a)*780,a,r:6,dmg:E===2?18:16,prc:(E===2?4:3)+(rp?2:0),life:1,hit:new Set()})}sfx('shot');return}
     w.t=D.cd[L]*cdm;p.swing=.6;const n=D.cnt[L]+amt,ts=nearest(n,620);
     for(let i=0;i<n;i++){let a;const e=ts[i%Math.max(1,ts.length)];if(e)a=Math.atan2(e.y-p.y,e.x-p.x)+(i>=ts.length?rnd(-.3,.3):0);else a=Math.atan2(p.fy,p.fx)+rnd(-.4,.4);
       G.proj.push({k:'pencil',x:p.x,y:p.y,vx:Math.cos(a)*580,vy:Math.sin(a)*580,a,r:7,dmg:D.dmg[L],prc:D.prc[L]+(rp?2:0),life:1.3,hit:new Set()})}
@@ -748,7 +748,7 @@ function fire(w,dt){
   }
   if(w.id==='beam'){
     const n=(E===2?8:E?6:D.cnt[L])+amt,ts=nearest(1,700),base=E?G.t*1.3:ts[0]?Math.atan2(ts[0].y-p.y,ts[0].x-p.x):Math.atan2(p.fy,p.fx);w.t=(E===2?1.5:E?1.7:D.cd[L])*cdm;
-    for(let i=0;i<n;i++)G.beams.push({a:base+(E?i/n*TAU:(i-(n-1)/2)*.22),len:(E===2?680:E?620:500)*A,w:(E===2?15:E?13:D.w[L])*A,life:E===2?.8:E?.6:.28,max:E===2?.8:E?.6:.28,dmg:E===2?56:E?48:D.dmg[L],hit:new Set(),spin:E?1.6:0,tk:.2,evo:E});sfx('beam');return;
+    for(let i=0;i<n;i++)G.beams.push({a:base+(E?i/n*TAU:(i-(n-1)/2)*.22),len:(E===2?680:E?620:500)*A,w:(E===2?15:E?13:D.w[L])*A,life:E===2?.8:E?.6:.28,max:E===2?.8:E?.6:.28,dmg:E===2?40:E?34:D.dmg[L],hit:new Set(),spin:E?1.6:0,tk:.2,evo:E});sfx('beam');return;
   }
 }
 
