@@ -344,7 +344,7 @@ const WEAP={
     evo:{n:'종이학 편대',need:'memo',d:'종이학 사역마 6마리. 터질 때 포스트잇이 붙어 적을 둔화시키고, 폭발 범위 60. 공격력 30'},evo2:{n:'종이 용',d:'사역마가 합쳐져 거대한 종이 용이 된다. 용은 마우스 커서를 따라 주변 원 안을 날아다닌다(모바일은 자동 선회). 닿는 적에게 지속 피해 + 3초마다 화염 브레스(공격력 78). 사역마 4마리 유지'}},
   crayon:{n:'크레파스 칠',d:['주변을 칠하고, 지나간 자리에 색 띠를 남긴다. 빨강 화상 · 파랑 둔화 · 노랑 감전','공격력 +2','띠 폭 +12%, 지속 +0.2초','공격력 +3','띠 지속 +0.3초, 폭 +10%','공격력 +3, 지속 +0.4초'],
     dmg:[10,12,12,15,15,18],r:[17,17,19,19,21,22],life:[1.8,1.8,2,2,2.3,2.7],
-    evo:{n:'3색 동시 칠',need:'shoes',d:'띠가 두꺼워지고 3색이 번갈아 동시에 깔린다. 공격력 24'},evo2:{n:'영역 색칠',d:'띠로 원을 그려 닫으면 그 안이 폭발(공격력 90)하고, 3초간 남는 색칠 영역 안에서는 적 탄환이 느려진다. 띠 공격력 30'}},
+    evo:{n:'3색 동시 칠',need:'shoes',d:'띠가 두꺼워지고 3색이 번갈아 동시에 깔린다. 공격력 24'},evo2:{n:'영역 색칠',d:'띠로 원을 그려 닫으면 그 안이 폭발(공격력 90)하고, 6초간 남는 색칠 영역 안에서는 적 탄환이 크게 느려진다. 띠 공격력 30'}},
   dice:{n:'주사위 굴리기',d:['적에게 주사위를 던진다. 나온 눈(1~6)에 따라 효과가 달라진다','공격력 +2','주사위 +1','공격력 +3, 쿨다운 -6%','공격력 +3','주사위 +1, 공격력 +4'],
     cnt:[1,1,2,2,2,3],dmg:[14,16,16,19,22,26],cd:[1.1,1.05,1.05,.98,.92,.88],
     evo:{n:'더블 다이스',need:'copy',d:'주사위 2개를 동시에. 같은 눈이 나오면 효과 3배. 공격력 25'},evo2:{n:'피버 타임',d:'6이 나오면 3초간 매초 6 효과가 연발된다. 공격력 30'}},
@@ -685,7 +685,7 @@ function crayFire(w,dt,D,L,p,cdm,A,E){const t2=p.relic&&p.kind==='cray',life=(E=
   if(E===2&&w.tr.length>14){w.lc=(w.lc||0)-dt;if(w.lc<=0){const n=w.tr.length,cur=w.tr[n-1];for(let i=0;i<n-14;i++){const q=w.tr[i];if(G.t-q.b>.6&&Math.hypot(q.x-cur.x,q.y-cur.y)<R*1.3){const pl2=w.tr.slice(i);let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(const v of pl2){x0=Math.min(x0,v.x);x1=Math.max(x1,v.x);y0=Math.min(y0,v.y);y1=Math.max(y1,v.y)}if((x1-x0)<90||(y1-y0)<90)break;
       const ins=(x,y)=>{let c=false;for(let a=0,b=pl2.length-1;a<pl2.length;b=a++){const P1=pl2[a],P2=pl2[b];if((P1.y>y)!==(P2.y>y)&&x<(P2.x-P1.x)*(y-P1.y)/(P2.y-P1.y)+P1.x)c=!c}return c};
       const d2=90*(t2?1.5:1),nt=G.noTxt;G.noTxt=true;for(const e of G.e)if(!e.dead&&e.x>x0-20&&e.x<x1+20&&e.y>y0-20&&e.y<y1+20&&ins(e.x,e.y))hit(e,d2,0,0,.3);G.noTxt=nt;
-      w.fill={pts:pl2.map(v=>[v.x,v.y]),t:.55};if(!(G.cz&&G.cz.t>0))G.cz={pts:pl2.map(v=>[v.x,v.y]),x0,x1,y0,y1,t:3.2,max:3.2,tk:0,dmg:15*(t2?1.5:1)};G.shake=Math.max(G.shake,8);sfx('boom');w.tr=w.tr.slice(-3);w.lc=4;break}}}}}
+      w.fill={pts:pl2.map(v=>[v.x,v.y]),t:.55};if(!(G.cz&&G.cz.t>0))G.cz={pts:pl2.map(v=>[v.x,v.y]),x0,x1,y0,y1,t:6,max:6,tk:0,dmg:15*(t2?1.5:1)};G.shake=Math.max(G.shake,8);sfx('boom');w.tr=w.tr.slice(-3);w.lc=4;break}}}}}
 function czIn(x,y){const P2=G.cz.pts;let c=false;for(let a=0,b=P2.length-1;a<P2.length;b=a++){const A1=P2[a],B1=P2[b];if((A1[1]>y)!==(B1[1]>y)&&x<(B1[0]-A1[0])*(y-A1[1])/(B1[1]-A1[1])+A1[0])c=!c}return c}
 function drawCz(){const Z=G.cz;if(!Z||Z.t<=0)return;const k=Math.min(1,Z.t/.5,(Z.max-Z.t)/.2+.3);ctx.save();ctx.globalAlpha=.2*k;ctx.fillStyle='hsl('+Math.floor(G.t*80)%360+',90%,65%)';ctx.beginPath();Z.pts.forEach((q,i)=>i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]));ctx.closePath();ctx.fill();ctx.globalAlpha=.8*k;ctx.setLineDash([12,8]);ctx.lineDashOffset=-G.t*40;ctx.lineWidth=3;ctx.strokeStyle='#ffffff';ctx.stroke();ctx.setLineDash([]);ctx.restore()}
 function drawCray(w){drawCz();if(w.brush>0){w.brush-=1/60;const p=P(),R=(w.tr&&w.tr.length?w.tr[w.tr.length-1].r:18)*1.9;ctx.save();ctx.globalAlpha=w.brush*2.5;ctx.strokeStyle=['#ff4d4d','#4da6ff','#ffe14d'][Math.floor(G.t*3)%3];ctx.lineWidth=5;ctx.setLineDash([10,8]);ctx.beginPath();ctx.arc(p.x,p.y,R,0,TAU);ctx.stroke();ctx.restore()}if(!w.tr||!w.tr.length)return;const C=['#ff4d4d','#4da6ff','#ffe14d'],t2=P().relic&&P().kind==='cray';ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
@@ -921,7 +921,7 @@ function update(dt){
   if(G.endAt&&G.t>=G.endAt&&!G.arena){G.endAt=0;openEnding('normal')}
   if(G.dread){const D=G.dread;D.t+=dt;D.bt-=dt;if(D.bt<=0){D.bt=Math.max(.32,1.05-D.t*.12);sfx('beat');G.shake=Math.max(G.shake,2+D.t*.8)}if(D.t>=D.dur){G.dread=null;startBoss('exec',1)}}
   const AR=G.arena&&!G.arena.fade&&!G.arena.open?G.arena:null;
-  for(const b of G.eb){let bs=1;if(G.cz&&G.cz.t>0&&b.x>G.cz.x0&&b.x<G.cz.x1&&b.y>G.cz.y0&&b.y<G.cz.y1&&(b.czT||0)<1.2&&czIn(b.x,b.y)){b.czT=(b.czT||0)+dt;bs=.4}b.x+=b.vx*dt*bs;b.y+=b.vy*dt*bs;b.life-=dt;if(AR&&!b.bb&&Math.hypot(b.x-AR.x,b.y-AR.y)<AR.R+6){b.life=0;burst(b.x,b.y,'#ff2e4d',3,70);continue}if(Math.hypot(b.x-p.x,b.y-p.y)<b.r+p.r-3){hurt(b.dmg,b.eff);b.life=0}}
+  for(const b of G.eb){let bs=1;if(G.cz&&G.cz.t>0&&b.x>G.cz.x0&&b.x<G.cz.x1&&b.y>G.cz.y0&&b.y<G.cz.y1&&(b.czT||0)<2.2&&czIn(b.x,b.y)){b.czT=(b.czT||0)+dt;bs=.15}b.x+=b.vx*dt*bs;b.y+=b.vy*dt*bs;b.life-=dt;if(AR&&!b.bb&&Math.hypot(b.x-AR.x,b.y-AR.y)<AR.R+6){b.life=0;burst(b.x,b.y,'#ff2e4d',3,70);continue}if(Math.hypot(b.x-p.x,b.y-p.y)<b.r+p.r-3){hurt(b.dmg,b.eff);b.life=0}}
   G.eb=G.eb.filter(b=>b.life>0);
   G.e=G.e.filter(e=>!e.dead);
   const MR=st.mag();
