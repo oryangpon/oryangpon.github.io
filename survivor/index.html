@@ -143,6 +143,7 @@ h2{font:400 32px/1.1 "Black Han Sans",sans-serif;margin:0 0 14px;color:#fff}
   <p class="ver">12월 2일 패치</p>
   <h3>캐릭터 외형</h3><ul><li><b>포스트잇 · 크레용 · 계산기</b> 외형 리뉴얼 (기본 폼도 덩치 업)</li><li><b>주사위</b> 강화: 몸 주위를 도는 주사위, 떠다니는 카드·칩, 각성하면 등 뒤에 룰렛 후광 (최종폼은 황금 룰렛)</li><li>캐릭터 선택창 그림 전부 새로 교체 · 마우스 올리면 최종폼 미리보기</li></ul>
   <h3>밸런스</h3><ul><li>일반 몹 체력 약 20%, 공격력 약 15% 상승</li><li>몹 스폰 수 20% 감소, 한 화면 최대 몹 수도 감소</li><li>독 뱉는 몹 출현 절반으로 감소, 얼음 뱉는 몹도 조금 감소</li><li>광폭화 몹 출현 · 광폭화 확률 절반으로 감소</li><li>일반 몹 경험치 15% 증가 (몹이 줄어든 만큼 보정)</li><li>황금 낙서 이동속도 감소 → 잡기 쉬워짐</li></ul>
+  <h3>난이도 조정 (추가)</h3><ul><li>광폭화 몹 대폭 감소 (출현·광폭화 확률 둘 다 3분의 1 수준)</li><li>15분 이후 몹 체력·공격력 성장 크게 완화 → 1~15분이랑 비슷한 체감</li><li>15분 이후 몹 스폰 점점 감소</li><li>12분쯤 고비 완화 (자폭 몹 비중↓, 중반 보정 구간 확대)</li><li>보스는 그대로</li></ul>
   <div class="row" style="margin-top:14px"><button id="newsClose" class="big" type="button" style="width:100%">닫기</button></div>
  </div>
 </div>
@@ -597,12 +598,12 @@ const ETYPE={
 };
 const MIN=()=>G.t/60;
 function spawn(type,x,y,mul=1){
-  const T=ETYPE[type],d=MIN(),pwr=G.weapons.reduce((a,w)=>a+(w.evo===2?2:w.evo?1:0),0),ez=Math.max(0,1-Math.abs(d-8.5)/5)*Math.max(0,1-pwr/3),hm=(1+.3*d+.028*d*d+.0012*d*d*d)*(1-.22*ez),p=P();
+  const T=ETYPE[type],d=MIN(),pwr=G.weapons.reduce((a,w)=>a+(w.evo===2?2:w.evo?1:0),0),ez=Math.max(0,1-Math.abs(d-10.5)/6)*Math.max(0,1-pwr/3),dq=d>15?15+(d-15)*.5:d,hm=(1+.3*dq+.028*dq*dq+.0012*dq*dq*dq)*(1-.22*ez),p=P();
   if(x==null){const a=rnd(0,TAU),r=Math.hypot(W,H)/2+60;x=p.x+Math.cos(a)*r;y=p.y+Math.sin(a)*r}
-  const bk=(type==='king'||type==='exec')?.3:.3,pw=(G.weapons.filter(w=>w.evo>=1).length+G.weapons.filter(w=>w.evo===2).length)*bk,hp=(type==='exec'?1:T.boss?.9:1.04)*(G.pl?(T.boss?1+.85*(G.pl.length-1):1+.5*(G.pl.length-1)):1)*(T.boss?T.hp*(1+d*.15)*mul*(1+pw):T.hp*hm*(1+pw*.2)*((type==='spit'||type==='frost')?1+pw*.4:1))*AD().ehp*(T.boss?1+.1*augN():(1+.06*augN())*(1+.022*Math.max(0,d-18)));
-  const e={type,x,y,r:T.r,hp,max:hp,spd:T.spd*(T.boss?(mul>1?1.15:1):1+Math.min(.4,d*.02)),dmg:T.dmg*(1+d/9)*(T.boss?(type==='exec'?(mul>1?1:.85):mul>1?.9:.78):.8)*AD().edm*(1+(T.boss?.045:.02)*augN())*(G.pl?1+.12*(G.pl.length-1):1),xp:T.boss?T.xp:T.xp*1.15,spr:T.spr?SPR[T.spr]:null,col:T.col,kb:T.kb??1,boss:T.boss||0,vx:0,vy:0,flash:0,cdc:0,shot:rnd(1,2.5),bob:rnd(0,TAU),dead:false,shoot:T.shoot,touch:T.touch,mul};
+  const bk=(type==='king'||type==='exec')?.3:.3,pw=(G.weapons.filter(w=>w.evo>=1).length+G.weapons.filter(w=>w.evo===2).length)*bk,hp=(type==='exec'?1:T.boss?.9:1.04)*(G.pl?(T.boss?1+.85*(G.pl.length-1):1+.5*(G.pl.length-1)):1)*(T.boss?T.hp*(1+d*.15)*mul*(1+pw):T.hp*hm*(1+pw*.2)*((type==='spit'||type==='frost')?1+pw*.4:1))*AD().ehp*(T.boss?1+.1*augN():(1+.06*augN()));
+  const e={type,x,y,r:T.r,hp,max:hp,spd:T.spd*(T.boss?(mul>1?1.15:1):1+Math.min(.4,d*.02)),dmg:T.dmg*(T.boss?1+d/9:1+Math.min(d,15)/9+Math.max(0,d-15)/20)*(T.boss?(type==='exec'?(mul>1?1:.85):mul>1?.9:.78):.8)*AD().edm*(1+(T.boss?.045:.02)*augN())*(G.pl?1+.12*(G.pl.length-1):1),xp:T.boss?T.xp:T.xp*1.15,spr:T.spr?SPR[T.spr]:null,col:T.col,kb:T.kb??1,boss:T.boss||0,vx:0,vy:0,flash:0,cdc:0,shot:rnd(1,2.5),bob:rnd(0,TAU),dead:false,shoot:T.shoot,touch:T.touch,mul};
   if(T.boss){e.st='chase';e.stT=1.5;e.cnt=0;e.sa=0;e.ang=0;e.name=T.name+(mul>1?' · 강화':'');e.sub=T.sub}
-  else if(type!=='rage'&&Math.random()<Math.min(.06,Math.max(0,(d-7)*.004))*G.cm.rage){e.rage=1e9;e.bers=1;e.hp*=1.6;e.max=e.hp;e.spd*=.85;e.xp*=2}
+  else if(type!=='rage'&&Math.random()<Math.min(.02,Math.max(0,(d-8)*.0015))*G.cm.rage){e.rage=1e9;e.bers=1;e.hp*=1.6;e.max=e.hp;e.spd*=.85;e.xp*=2}
   G.e.push(e);return e;
 }
 const EVENTS=[[150,'ring'],[300,'scis',1],[450,'ring'],[600,'tack',1],[750,'ring'],[900,'stap',1],[1050,'ring'],[1200,'scis',1.6],[1350,'ring'],[1500,'tack',1.6],[1650,'ring'],[1800,'king',1]];
@@ -615,10 +616,10 @@ function spawner(dt){
     }}
   if(G.kingDown||G.dread||(G.arena&&!G.arena.open))return;
   if(G.e.length>Math.min(440+(G.pl?90*(G.pl.length-1):0),(40+t*.43)*(G.rrMob?1.1:1)))return;
-  const pwr=G.weapons.reduce((a,w)=>a+(w.evo===2?2:w.evo?1:0),0),ez=Math.max(0,1-Math.abs(d-8.5)/5)*Math.max(0,1-pwr/3),rate=.8*Math.min(18,.65+d*.9+.02*d*d)*(1-.25*ez)*(1+.04*pwr)*(1+.035*augN())*(1+.02*Math.max(0,d-18));G.spawnAcc+=dt*rate*(G.pl?1+.7*(G.pl.length-1):1)*(G.arena?.6:1)*(G.rrMob?1.1:1);
+  const pwr=G.weapons.reduce((a,w)=>a+(w.evo===2?2:w.evo?1:0),0),ez=Math.max(0,1-Math.abs(d-10.5)/6)*Math.max(0,1-pwr/3),rate=.8*Math.min(18,.65+d*.9+.02*d*d)*(1-.25*ez)*(1+.04*pwr)*(1+.035*augN())*(d>15?Math.max(.82,1-(d-15)*.025):1);G.spawnAcc+=dt*rate*(G.pl?1+.7*(G.pl.length-1):1)*(G.arena?.6:1)*(G.rrMob?1.1:1);
   while(G.spawnAcc>=1){G.spawnAcc--;const w=[['blob',1]];
     if(d>1)w.push(['fast',Math.min(.9,(d-1)/2)]);if(d>3)w.push(['tank',Math.min(.4,(d-3)/8)]);if(d>4)w.push(['spit',Math.min(.15,(d-4)/14)]);
-    if(d>6)w.push(['glue',Math.min(.3,(d-6)/8)]);if(d>9)w.push(['frost',Math.min(.19,(d-9)/10)]);if(d>12)w.push(['bomb',Math.min(.35,(d-12)/6)]);if(d>7)w.push(['rage',Math.min(.08,(d-7)/20)]);
+    if(d>6)w.push(['glue',Math.min(.3,(d-6)/8)]);if(d>9)w.push(['frost',Math.min(.19,(d-9)/10)]);if(d>12)w.push(['bomb',Math.min(.25,(d-12)/9)]);if(d>7)w.push(['rage',Math.min(.03,(d-7)/40)]);
     let q=Math.random()*w.reduce((a,x)=>a+x[1],0),ty='blob';for(const [k,v] of w){if((q-=v)<=0){ty=k;break}}spawn(ty)}
 }
 function startBoss(kind,mul){
@@ -2313,7 +2314,7 @@ for(const bt of document.querySelectorAll('#adm [data-a]'))bt.onclick=()=>{if(!G
 for(const bt of document.querySelectorAll('#adm [data-b]'))bt.onclick=()=>{if(!G||!isAdmin()){admMsg('게임 중에만 쓸 수 있어');return}if(G.arena&&!G.arena.fade){admMsg('이미 보스전 중이야');return}$('adm').hidden=true;$('pause').hidden=true;startBoss(bt.dataset.b,1)};
 for(const bt of document.querySelectorAll('#adm [data-s]'))bt.onclick=()=>{if(!isAdmin())return;if(bt.dataset.s==='unlock'){SAVE.unl.cut=1;persist();buildChars();admMsg('수호자 해금 저장 완료')}
   else{if(bt.dataset.armed!=='1'){bt.dataset.armed='1';bt.textContent='한 번 더 누르면 초기화';return}bt.dataset.armed='';bt.textContent='저장 초기화';SAVE=SAVE0();best={t:0,k:0};try{localStorage.removeItem('ds-best')}catch(e){}persist();buildChars();admMsg('저장 초기화 완료')}};
-const openDex=()=>{buildDex();$('dex').hidden=false;$('dexClose').focus()};$('dexBtn').onclick=openDex;$('howBtn').onclick=()=>{$('how').hidden=false};{const NV='1202a';let seen='';try{seen=localStorage.getItem('nsV')||''}catch(e){}const nb=$('newsBtn');if(seen!==NV){nb.classList.add('nw');$('news').hidden=false}nb.onclick=()=>{$('news').hidden=false};$('newsClose').onclick=()=>{$('news').hidden=true;nb.classList.remove('nw');try{localStorage.setItem('nsV',NV)}catch(e){}}}$('howClose').onclick=()=>{$('how').hidden=true};$('dexBtn2').onclick=openDex;$('dexBtn3').onclick=openDex;$('rrBtn').onclick=()=>{if(G&&G.guest)nSend(NET.conn,{t:'rr'});else reroll()};$('dexClose').onclick=()=>{$('dex').hidden=true};
+const openDex=()=>{buildDex();$('dex').hidden=false;$('dexClose').focus()};$('dexBtn').onclick=openDex;$('howBtn').onclick=()=>{$('how').hidden=false};{const NV='1202b';let seen='';try{seen=localStorage.getItem('nsV')||''}catch(e){}const nb=$('newsBtn');if(seen!==NV){nb.classList.add('nw');$('news').hidden=false}nb.onclick=()=>{$('news').hidden=false};$('newsClose').onclick=()=>{$('news').hidden=true;nb.classList.remove('nw');try{localStorage.setItem('nsV',NV)}catch(e){}}}$('howClose').onclick=()=>{$('how').hidden=true};$('dexBtn2').onclick=openDex;$('dexBtn3').onclick=openDex;$('rrBtn').onclick=()=>{if(G&&G.guest)nSend(NET.conn,{t:'rr'});else reroll()};$('dexClose').onclick=()=>{$('dex').hidden=true};
 $('again').onclick=()=>{if(NET.on){if(NET.host)netStart()}else newGame()};$('toMenu').onclick=()=>{netClose();showMenu()};
 $('netBtn').onclick=()=>{try{$('netName').value=localStorage.getItem('ds-name')||''}catch(e){}$('net').hidden=false;$('netRoom').hidden=!NET.on;netMsg(NET.on?'':'방을 만들거나 친구 방 코드로 참가해줘')};$('netClose').onclick=()=>{if(!G)netClose();$('net').hidden=true};$('toRoom').onclick=()=>{$('net').hidden=false;$('netRoom').hidden=false;netLobbyUI();netMsg(NET.host?'캐릭터 바꾸고 시작 누르면 다시 시작해요':'캐릭터 바꾸고 방장이 시작하길 기다려줘')};$('netHostBtn').onclick=netHost;$('netJoinBtn').onclick=netJoin;$('netGo').onclick=netStart;$('netCode').onkeydown=e=>{if(e.key==='Enter')netJoin()};
 $('resume').onclick=()=>pause(false);$('quit').onclick=()=>{netClose();showMenu()};$('pauseBtn').onclick=()=>pause(true);
