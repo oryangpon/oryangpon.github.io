@@ -67,6 +67,7 @@ h2{font:400 32px/1.1 "Black Han Sans",sans-serif;margin:0 0 14px;color:#fff}
 .dmg{margin:4px 0 14px;text-align:left;display:flex;flex-direction:column;gap:5px;background:rgba(10,9,16,.6);border:1px solid var(--line);border-radius:10px;padding:10px 12px}.dmg .dh{font:400 13px "Black Han Sans",sans-serif;color:var(--sun);margin-bottom:2px}.dmg .dr{display:grid;grid-template-columns:118px 1fr 48px;align-items:center;gap:8px;font:13px Jua,sans-serif}.dmg .dn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dmg .db{height:9px;background:#1d1a28;border-radius:5px;overflow:hidden}.dmg .db i{display:block;height:100%;border-radius:5px}.dmg .dp{text-align:right;color:var(--mut)}
 .cards.multi{display:flex;flex-direction:column;gap:10px}.crow{border:1px solid var(--line);border-radius:12px;padding:8px;transition:opacity .2s}.crow.act{border-color:var(--sun);box-shadow:0 0 18px rgba(255,210,63,.25)}.crow.wait{opacity:.45}.crow.done .card:not(.pick){opacity:.25}.crow .clab{font:400 13px 'Black Han Sans',sans-serif;color:var(--sun);text-align:left;margin:0 0 6px 4px}.crow.done .clab,.crow.wait .clab{color:var(--mut)}.cgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.crow .card{min-height:0;padding:10px 8px;gap:4px;animation:none}.crow .card svg{width:36px;height:36px}.crow .card b{font-size:17px}.crow .card p{font-size:13px}.crow .card.pick{outline:3px solid var(--sun)}
 @media(max-width:640px){.cgrid{grid-template-columns:minmax(0,1fr)}}
+#lagNote{position:absolute;top:14px;left:16px;margin:0;font-size:12px;color:var(--mut);max-width:40%;text-align:left}@media(max-width:640px){#lagNote{position:static;max-width:none;text-align:center;margin:0 0 6px}}
 #howBtn{position:absolute;top:12px;right:12px;min-height:34px;font-size:14px;padding:4px 12px}#menu .panel{position:relative}#how .panel{text-align:left;width:min(720px,100%)}#how h3{margin:14px 0 4px;color:var(--sun);font:400 18px 'Black Han Sans',sans-serif}#how p,#how li{margin:2px 0;font-size:14px;line-height:1.55;color:#d8d4e8}#how ul{margin:0;padding-left:18px}
 .card.r4{border-color:#ffd23f;background:linear-gradient(160deg,#3d2c06,#1c1508 55%,#15121c);box-shadow:0 0 34px rgba(255,210,63,.7);animation:pop .35s cubic-bezier(.2,1.4,.4,1) backwards,lgl 1.1s ease-in-out .35s infinite alternate}.card.r4 .rar,.card.r4 b{color:#ffe27a}.card.r4 .rar{text-shadow:0 0 8px #ffb300}
 @keyframes lgl{to{box-shadow:0 0 58px rgba(255,190,40,1),inset 0 0 24px rgba(255,210,63,.35);border-color:#fff3b0}}
@@ -118,6 +119,7 @@ h2{font:400 32px/1.1 "Black Han Sans",sans-serif;margin:0 0 14px;color:#fff}
 <div id="menu" class="ov">
  <div class="panel">
   <button id="howBtn" type="button">How to play</button>
+  <p id="lagNote">렉이 걸린다면 새로고침을 해주세요.</p>
   <h1>낙서 <span>서바이버</span></h1>
   <p class="sub">공책 속 낙서가 괴물이 되어 기어나왔다. 30분을 버티고 백지의 군주를 쓰러뜨려라.</p>
   <div class="row" id="acct"><span id="who" class="who">로그인하면 기록·해금이 계정에 저장돼요</span><button id="loginBtn" type="button">구글 로그인</button><button id="adminBtn" type="button" hidden>관리자 설정</button></div>
