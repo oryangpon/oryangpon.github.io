@@ -873,7 +873,7 @@ let last=performance.now();
 const PK=['p','weapons','pas','pending','chestPending','sb','leg','duo','curse','aug','pev','cm','lt','lfx','shd','msT','jack','chainN','dmgS','ovrN','ov','setOn','orbA','thT','vT','cutT','tape','tapeT','tapeHit','proT','proR','proA','rows','rowI','rowFx','rrLeft','lvChest','hurtF','cz','pT','echo','rift','pring','lvO','lvTt'];
 const VK=['weapons','pas','cm','leg','lfx','msT','orbA','shd','rift','pring','tape','proR','proA','cz','aug','duo','curse','pev'];
 const WB=3000;
-const NET={pz:{},fxQ:[],wasPz:0,on:false,host:false,me:0,peer:null,conn:null,code:'',lobby:[],ptr:{},eid:0,sq:new Set(),sqp:{},lastS:0,lastI:0,started:false,typ:null};
+const NET={vw:{},pz:{},fxQ:[],wasPz:0,on:false,host:false,me:0,peer:null,conn:null,code:'',lobby:[],ptr:{},eid:0,sq:new Set(),sqp:{},lastS:0,lastI:0,started:false,typ:null};
 const PSND={hurt:1,lv:1,gem:1,evo:1,chest:1};
 function sw(i){if(!G||!G.pl||G.pi===i||i==null)return;const a=G.pl[G.pi],b=G.pl[i];for(const k of PK){a[k]=G[k];G[k]=b[k]}a.curOpts=curOpts;curOpts=b.curOpts||[];G.pi=i}
 function plIdx(){return G.pl?G.pl.map((_,i)=>i):[0]}
@@ -946,7 +946,7 @@ function hostRecv(c,m){
     NET.lobby.push({n:String(m.n||'친구').slice(0,8),c:Math.max(0,Math.min(CHARS.length-1,m.c|0)),conn:c});netLobbyUI();nAll({t:'lobby',l:lobbyPub()});toast(String(m.n||'친구').slice(0,8)+' 들어옴');return}
   if(m.t==='ch'){const k=NET.lobby.findIndex(L=>L.conn===c);if(k>0&&(!G||!G.pl||G.state==='over')){NET.lobby[k].c=Math.max(0,Math.min(CHARS.length-1,m.c|0));netLobbyUI();nAll({t:'lobby',l:lobbyPub()})}return}
   const i=NET.lobby.findIndex(L=>L.conn===c);if(i<1||!G||!G.pl||!G.ps[i])return;const p=G.ps[i];if(m.t==='ps'){NET.pz[i]=m.on?1:0;return}
-  if(m.t==='in'){if(!p.down&&G.state!=='over'){const x=+m.x,y=+m.y;if(Number.isFinite(x)&&Number.isFinite(y)){p.x=x;p.y=y}p.moving=!!m.mv;if(Number.isFinite(+m.fx)){p.fx=+m.fx;p.fy=+m.fy}}NET.ptr[i]={dx:+m.dx||0,dy:+m.dy||0,m:!!m.mm}}
+  if(m.t==='in'){if(!p.down&&G.state!=='over'){const x=+m.x,y=+m.y;if(Number.isFinite(x)&&Number.isFinite(y)){p.x=x;p.y=y}p.moving=!!m.mv;if(Number.isFinite(+m.fx)){p.fx=+m.fx;p.fy=+m.fy}}NET.ptr[i]={dx:+m.dx||0,dy:+m.dy||0,m:!!m.mm};if(m.vw)NET.vw[i]=[Math.max(300,Math.min(2600,+m.vw||0)),Math.max(300,Math.min(1800,+m.vh||0))]}
   else if(m.t==='pick'){if(G.state!=='over')withP(i,()=>{if(G.lvO)choose(m.i|0)})}
   else if(m.t==='rr'){if(G.state!=='over')withP(i,()=>reroll())}}
 function hostLeave(c){const i=NET.lobby.findIndex(L=>L.conn===c);if(i<1)return;const L=NET.lobby[i];
@@ -963,20 +963,22 @@ function sc(o,d){d=d||0;if(o==null)return o;const t=typeof o;if(t==='number')ret
   if(o instanceof Set||o instanceof Map||(typeof Node!=='undefined'&&o instanceof Node)||(typeof ImageBitmap!=='undefined'&&o instanceof ImageBitmap)||(typeof OffscreenCanvas!=='undefined'&&o instanceof OffscreenCanvas))return undefined;
   if(Array.isArray(o)){const n=Math.min(o.length,300),r=new Array(n);for(let k=0;k<n;k++){const v=sc(o[k],d+1);r[k]=v===undefined?null:v}return r}
   if(o.spr!==undefined&&o.hp!==undefined)return undefined;const r={};for(const k in o){if(k==='spr'||k==='hit'||k==='conn')continue;const v=sc(o[k],d+1);if(v!==undefined)r[k]=v}return r}
+function pkO(o,keys){const r={};for(const k of keys){const v=o[k];if(v==null)continue;r[k]=typeof v==='number'?R2(v):typeof v==='object'?sc(v,1):v}return r}
+const PJK=['k','x','y','vx','vy','a','r','evo','life','c'],ZNK=['x','y','r','life','max','pull','seed'],BMK=['a','len','w','life','max','evo','spin','own'],HZK=['x','y','r','life','max','kind'],EBK=['x','y','vx','vy','a','r','col','eff','blade'],SLK=['x','y','a','R','arc','life','max','ev','echo'],TXK=['x','y','v','life','big','col'];
 function typL(){return NET.typ||(NET.typ=Object.keys(ETYPE))}
 function plVis(j,own){const c=j===G.pi?G:G.pl[j],p=G.ps[j],r={p:sc(p)};for(const k of VK)r[k]=sc(c[k]);if(own){r.hf=R2(c.hurtF||0);r.spd=Math.round(withR(j,()=>st.spd()));r.dm=sc(c.dmgS);r.sb=sc(c.sb)}return r}
-function snap(i){const me=G.ps[i],px=me.x,py=me.y,iv=(x,y,m)=>Math.abs(x-px)<1150+(m||0)&&Math.abs(y-py)<800+(m||0),TY=typL();
+function snap(i){const me=G.ps[i],px=me.x,py=me.y,vw=NET.vw[i]||[2300,1600],hx=Math.min(1150,vw[0]/2+140),hy=Math.min(800,vw[1]/2+140),iv=(x,y,m)=>Math.abs(x-px)<hx+(m||0)&&Math.abs(y-py)<hy+(m||0),TY=typL(),full=(NET.sn=(NET.sn||0)+1)%2===0;
   const E=[],B=[];for(const e of G.e){if(e.dead)continue;if(!e.id)e.id=++NET.eid;if(e.boss){const r={};for(const k in e){if(k==='spr'||k==='hit')continue;const v=sc(e[k],1);if(v!==undefined)r[k]=v}B.push(r);continue}if(!e.gold&&!iv(e.x,e.y,e.r))continue;
     const a=[e.id,TY.indexOf(e.type),Math.round(e.x),Math.round(e.y),e.flash>0?1:0];let x=null;const X=()=>x||(x={});if(e.rage)X().rg=e.rage>G.t?1:0;if(e.elite)X().el=1;if(e.gold){X().gd=1;x.gt=R2(e.goldT)}if(e.big)X().bg=e.big;if(e.pulseFx>0)X().pf=R2(e.pulseFx);if(e.fuse!=null)X().fu=R2(e.fuse);const T=ETYPE[e.type];if(T&&e.r!==T.r)X().r=Math.round(e.r);if(x)a.push(x);E.push(a)}
   const L=(arr,m,cap,f)=>{const r=[];for(const q of arr){if(r.length>=cap)break;if(q.x!=null&&!iv(q.x,q.y,m))continue;r.push(f?f(q):sc(q))}return r};const A=G.arena;
   const out={t:'s',T:R2(G.t),st:G.state,lv:G.lvl,xp:R2(G.xp),nd:G.need,k:G.kills,rm:G.rrMob?1:0,stp:G.stopT>G.t?1:0,fl:R2(G.flash),
     ar:A?{x:Math.round(A.x),y:Math.round(A.y),R:A.R,grow:R2(A.grow),fade:R2(A.fade||0),open:A.open?1:0,big:A.big?1:0,bid:A.boss&&!A.boss.dead?A.boss.id||0:0}:null,
-    e:E,B,eb:L(G.eb,20,260),pj:L(G.proj,40,260),gm:L(G.gems,10,300,g=>[Math.round(g.x),Math.round(g.y),g.v]),pk:L(G.picks,60,40,k=>[Math.round(k.x),Math.round(k.y),k.k]),
-    zn:L(G.zones,220,60),bm:G.beams.map(b=>sc(b)),sl:L(G.sl,220,40),hz:L(G.hz,100,40),bz:G.bz.map(z=>sc(z)),dz:G.dz.map(z=>sc(z)),dc:G.dc.map(z=>sc(z)),
-    pa:L(G.parts,10,220,q=>[Math.round(q.x),Math.round(q.y),Math.round(q.vx),Math.round(q.vy),R2(q.life),R2(q.r),q.c]),tx:L(G.texts,40,50),
+    e:E,B,eb:L(G.eb,20,220,q=>pkO(q,EBK)),pj:L(G.proj,40,140,q=>pkO(q,PJK)),gm:L(G.gems,10,300,g=>[Math.round(g.x),Math.round(g.y),g.v]),pk:L(G.picks,60,40,k=>[Math.round(k.x),Math.round(k.y),k.k]),
+    zn:L(G.zones,220,50,q=>pkO(q,ZNK)),bm:G.beams.filter(b=>{const o=G.ps[b.own|0];return o&&iv(o.x,o.y,400)}).map(b=>pkO(b,BMK)),sl:L(G.sl,220,30,q=>pkO(q,SLK)),hz:L(G.hz,100,30,q=>pkO(q,HZK)),bz:G.bz.map(z=>sc(z)),dz:G.dz.map(z=>sc(z)),dc:G.dc.map(z=>sc(z)),
+    pa:L(G.parts,10,60,q=>[Math.round(q.x),Math.round(q.y),Math.round(q.vx),Math.round(q.vy),R2(q.life),R2(q.r),q.c]),tx:L(G.texts,40,18,q=>pkO(q,TXK)),
     ci:G.cutin?sc(G.cutin):null,ht:G.holdTxt||'',cd:R2(G.cdT||0),fx:G.fx?sc(G.fx):null,dr:G.dread?sc(G.dread):null,it:G.intro?Object.assign(sc(G.intro),{eid:G.intro.e&&G.intro.e.id||0}):null,
-    pl:G.pl.map((c,j)=>plVis(j,j===i)),sq:[...NET.sq,...(NET.sqp[i]||[])]};return out}
-function netTick(now){if(now-NET.lastS<66)return;NET.lastS=now;for(let i=1;i<NET.lobby.length;i++){const L=NET.lobby[i];if(L.conn&&L.conn.open&&G.ps[i])nSend(L.conn,snap(i))}NET.sq.clear();NET.sqp={}}
+    pl:G.pl.map((c,j)=>j===i||full?plVis(j,j===i):{p:sc(G.ps[j])}),sq:[...NET.sq,...(NET.sqp[i]||[])]};return out}
+function netTick(now){const ng=Math.max(1,NET.lobby.length-1);if(now-NET.lastS<66+17*(ng-1))return;NET.lastS=now;for(let i=1;i<NET.lobby.length;i++){const L=NET.lobby[i];if(!L.conn||!L.conn.open||!G.ps[i])continue;const dc=L.conn.dataChannel;if(dc&&dc.bufferedAmount>150000)continue;nSend(L.conn,snap(i))}NET.sq.clear();NET.sqp={}}
 function netCards(){const m={t:'cards',tt:G.lvTt,rr:G.rrLeft,jk:G.jack?1:0};if(G.rows){m.rows=G.rows.map(Rw=>({c:Rw.chest?1:0,o:Rw.opts.map(cardInfo),pk:Rw.pick}));m.ri=G.rowI}else m.o=curOpts.map(cardInfo);nTo(G.pi,m)}
 function showOver(ttl,t,lv,k){$('overTitle').textContent=ttl;$('oT').textContent=fmt(t);$('oL').textContent=lv;$('oK').textContent=k;$('oBest').textContent='온라인 협동 · 기록은 저장되지 않아요';renderDmg($('oDmg'));$('over').hidden=false;$('pauseBtn').hidden=true;$('lv').hidden=true;$('again').textContent=NET.host?'같은 멤버로 다시':'방장이 다시 시작하면 시작돼요';$('again').disabled=!NET.host;$('toRoom').hidden=false;$('pause').hidden=true}
 function netOver(win){NET.started=false;NET.pz={};const ttl=win?(G.execDown?'무(無)의 마왕 격파 · 협동 진엔딩!':'백지의 군주 격파 · 협동 클리어!'):G.kingDown?'군주는 쓰러졌지만… 전원 지워졌다':'전원 지워졌다';for(let i=1;i<G.pl.length;i++){const c=G.pl[i];nTo(i,{t:'over',ttl,T:R2(G.t),lv:G.lvl,k:G.kills,dm:sc(c.dmgS)})}showOver(ttl,G.t,G.lvl,G.kills);if(win)sfx('evo')}
@@ -1022,7 +1024,7 @@ function gTick(dt){G.t+=dt;const p=G.p;
   for(const t of G.texts){t.y-=40*dt;t.life-=dt}G.texts=G.texts.filter(t=>t.life>0);
   if(G.intro&&G.state==='intro')G.intro.t+=dt;if(G.cutin)G.cutin.t+=dt;
   G.shake=Math.max(0,G.shake-dt*30);G.flash=Math.max(0,G.flash-dt);G.hurtF=Math.max(0,(G.hurtF||0)-dt);
-  const now=performance.now();if(now-NET.lastI>33&&NET.conn){NET.lastI=now;nSend(NET.conn,{t:'in',x:R2(p.x),y:R2(p.y),mv:p.moving?1:0,fx:R2(p.fx||0),fy:R2(p.fy||0),dx:Math.round(PTR.x-W/2),dy:Math.round(PTR.y-H/2),mm:PTR.mouse&&now-PTR.t<4000?1:0})}}
+  const now=performance.now();if(now-NET.lastI>33&&NET.conn){NET.lastI=now;nSend(NET.conn,{t:'in',x:R2(p.x),y:R2(p.y),mv:p.moving?1:0,fx:R2(p.fx||0),fy:R2(p.fy||0),dx:Math.round(PTR.x-W/2),dy:Math.round(PTR.y-H/2),mm:PTR.mouse&&now-PTR.t<4000?1:0,vw:Math.round(W),vh:Math.round(H)})}}
 function gCards(m){if(!G||!G.guest)return;const box=$('cards');$('lvTitle').textContent=m.tt||'증강 선택';const rb=$('rrBtn');rb.disabled=!m.rr;rb.textContent=m.rr?'리롤 [R]'+(m.rr>1?' ×'+m.rr:'')+' · 다음 레벨까지 몬스터 +10%':'리롤 사용함';box.replaceChildren();
   if(m.rows){box.classList.add('multi');m.rows.forEach((Rw,ri)=>{const row=document.createElement('div');row.className='crow'+(ri<m.ri?' done':ri>m.ri?' wait':' act');const lab=document.createElement('div');lab.className='clab';lab.textContent=(Rw.c?'보스 상자':'레벨업')+' '+(ri+1)+'/'+m.rows.length+(ri===m.ri?' · 고르는 중':ri<m.ri?' · 완료':' · 대기');row.append(lab);const cg=document.createElement('div');cg.className='cgrid';Rw.o.forEach((I,i)=>{const b=cardEl(I,i);if(ri===m.ri)b.onclick=()=>gPick(i);else b.disabled=true;if(Rw.pk===i)b.classList.add('pick');cg.append(b)});row.append(cg);box.append(row)})}
   else{box.classList.remove('multi');m.o.forEach((I,i)=>{const b=cardEl(I,i);b.onclick=()=>gPick(i);box.append(b)})}
