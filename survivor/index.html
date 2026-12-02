@@ -194,7 +194,7 @@ h2{font:400 32px/1.1 "Black Han Sans",sans-serif;margin:0 0 14px;color:#fff}
 </div>
 
 <script>
-{
+(()=>{
 const $=id=>document.getElementById(id);const NL=String.fromCharCode(10);
 const cv=$('cv'),ctx=cv.getContext('2d');
 let W=0,H=0,DPR=1,lastDraw='',VIG=null;
@@ -687,14 +687,14 @@ function hit(e,dmg,kx,ky,kbPow=1){
   sfx('hit');if(e.hp<=0)kill(e);
 }
 function kill(e){
-  e.dead=true;G.kills++;if(G.leg.vamp)heal(.6);if(G.leg.chain&&!e.boss&&G.chainN<8&&Math.random()<.3){G.chainN++;lBoom(e.x,e.y,70*st.area(),40,'#ff8a3d')}burst(e.x,e.y,e.col,e.boss?30:7,e.boss?280:150,e.boss);
+  e.dead=true;G.kills++;if(G.leg.vamp&&G.t>=(G.vT||0)){G.vT=G.t+.2;heal(.6)}if(G.leg.chain&&!e.boss&&G.chainN<8&&Math.random()<.3){G.chainN++;lBoom(e.x,e.y,70*st.area(),40,'#ff8a3d')}burst(e.x,e.y,e.col,e.boss?30:7,e.boss?280:150,e.boss);
   if(e.boss&&G.arena&&G.arena.boss===e)G.arena.fade=.001;
   if(e.type==='glue')G.hz.push({x:e.x,y:e.y,r:42,life:6,max:6,kind:'glue'});
   if(e.boss===2){G.kingDown=true;G.shake=18;G.flash=1;G.endAt=G.t+2.4;G.eb=[];for(const m of G.e)if(!m.boss)m.dead=true;toast('백지의 군주 격파',true);return}
   if(e.boss===3){G.won=true;G.execDown=true;G.shake=22;G.flash=1;G.eb=[];G.dz=[];G.dc=[];burst(e.x,e.y,'#ffe9a0',60,420,true);burst(e.x,e.y,'#9fdcff',40,300,true);sfx('aura');const g=G;setTimeout(()=>{if(G===g&&G.state!=='over')openEnding('true')},2200);return}
   if(e.boss===1||(e.type==='tank'&&G.t>480&&G.elite<4&&Math.random()<.01&&++G.elite)){G.picks.push({x:e.x,y:e.y,k:'chest'});sfx('chest');if(e.boss){G.shake=10;G.picks.push({x:e.x+30,y:e.y,k:'heal'},{x:e.x-30,y:e.y,k:'heal'})}}
   dropGem(e.x,e.y,e.xp);sfx('kill');
-  const r=Math.random();if(r<.003)G.picks.push({x:e.x,y:e.y,k:'heal'});else if(r<.0038)G.picks.push({x:e.x,y:e.y,k:'mag'});
+  const m=MIN(),dm=m<10?1:Math.max(.06,1-(m-10)/12),r=Math.random();if(r<.003*dm){if(m<15||G.t>=(G.hdT||0)){G.hdT=G.t+20;G.picks.push({x:e.x,y:e.y,k:'heal'})}}else if(r<.003*dm+.0005*dm){if(m<15||G.t>=(G.mdT||0)){G.mdT=G.t+45;G.picks.push({x:e.x,y:e.y,k:'mag'})}}
 }
 function dropGem(x,y,v){
   if(G.bank){v+=G.bank;G.bank=0}
@@ -1564,6 +1564,7 @@ function draw(){
 /* ---------- loop ---------- */
 function frame(now){
   const dt=Math.max(0,Math.min(.05,(now-last)/1000))*(G?AD().spd:1);last=now;
+  {const wn=Date.now();if(G&&G.state==='play')G.rw=(G.rw||0)+Math.min(.25,Math.max(0,(wn-(G.lw||wn))/1000));if(G)G.lw=wn}
   if(G&&G.state==='play'){if(G.hitstop>0)G.hitstop-=dt;else update(dt)}else if(G&&G.state==='fx'&&G.fx)fxTick(dt);else if(G&&G.state==='intro'&&G.intro){const I=G.intro;I.t+=dt;if(I.e.boss===3&&!I.s1&&I.t>2.5){I.s1=1;sfx('boom');sfx('xcut');G.shake=26}if(G.arena&&G.arena.big){const A=G.arena,rr=Math.max(0,Math.min(1,(I.t-(I.rs||0))/1.3))*1300+(I.t>=(I.rs||0)+1.3?1e6:0);let n=0;for(const e of G.e)if(!e.boss&&!e.dead&&Math.hypot(e.x-A.x,e.y-A.y)<rr){e.dead=true;G.kills++;if(G.parts.length<450)burst(e.x,e.y,e.col,5,150)}G.e=G.e.filter(e=>!e.dead);G.eb=[];for(const q of G.parts){q.x+=q.vx*dt;q.y+=q.vy*dt;q.life-=dt}G.parts=G.parts.filter(q=>q.life>0)}if(G.arena)G.arena.grow=Math.min(1,I.t/1.2);G.shake=I.t<1.2?3:0;if(I.t>=I.dur){G.intro=null;G.state='play';G.shake=0;if(G.arena&&G.arena.big){for(const m of G.e)if(!m.boss)m.dead=true;G.e=G.e.filter(m=>m.boss);G.eb=[]}}}else if(G&&G.state==='count'){G.cdT-=dt;if(G.cdT<=0)G.state='play'}
   if(!$('menu').hidden)for(const pc of document.querySelectorAll('.ch canvas')){const g=pc.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,220,220);g.scale(2,2);drawHero(g,55,74,{moving:false,anim:0},1.45,1,pc.dataset.k,pc.dataset.l?'#2a2638':pc.dataset.c,!!pc.dataset.l,pc.dataset.f&&!pc.dataset.l?2:0)}
   const sk=G?G.state+(G.state==='play'||G.state==='fx'||G.state==='intro'||G.state==='count'?now:''):'m'+W+'x'+H;if(sk!==lastDraw){lastDraw=sk;draw()}requestAnimationFrame(frame);
@@ -1574,6 +1575,7 @@ requestAnimationFrame(frame);
 function toast(t,gold){const d=document.createElement('div');d.className='toast'+(gold?' gold':'');d.textContent=t;document.body.append(d);setTimeout(()=>d.remove(),2500)}
 function endGame(win){
   if(!G||G.state==='over')return;G.state='over';
+  const sus=!isAdmin()&&(G.t>(G.rw||0)*1.2+5||G.p.maxhp>2000||G.kills>G.t*60+500);if(sus){setTimeout(()=>toast('비정상 플레이 감지 · 기록이 저장되지 않아요'),700);$('overTitle').textContent='지워졌다';$('oT').textContent=fmt(G.t);$('oL').textContent=G.lvl;$('oK').textContent=G.kills;$('oBest').textContent='기록 미저장';$('over').hidden=false;$('inv').hidden=true;$('pauseBtn').hidden=true;return}
   const t=G.t,rec=t>best.t||(t===best.t&&G.kills>best.k);if(rec)best={t,k:G.kills};if(!FB.user)setTimeout(()=>toast('로그인해야 기록·해금이 저장돼요'),600);
   SAVE.best=best;SAVE.games=(SAVE.games||0)+1;if(G.kingDown)SAVE.king=(SAVE.king||0)+1;let nu=false;if(win&&G.execDown){SAVE.exec=(SAVE.exec||0)+1;if(!SAVE.unl.cut){SAVE.unl.cut=1;nu=true}}persist();
   $('overTitle').textContent=win?(G.execDown?(nu?'마왕 격파 · 수호자 해금!':'무(無)의 마왕 격파'):'백지의 군주 격파 · 공책을 덮었다'):G.kingDown?'군주는 쓰러졌지만… 공허에 삼켜졌다':'지워졌다';$('oT').textContent=fmt(t);$('oL').textContent=G.lvl;$('oK').textContent=G.kills;
@@ -1632,7 +1634,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)pause(true)
 cv.addEventListener('pointerdown',e=>{if(!G||G.state!=='play')return;joy.on=true;joy.id=e.pointerId;joy.ox=joy.x=e.clientX;joy.oy=joy.y=e.clientY;try{cv.setPointerCapture(e.pointerId)}catch(x){}});
 cv.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'){const r=cv.getBoundingClientRect();PTR.x=(e.clientX-r.left)*W/r.width;PTR.y=(e.clientY-r.top)*H/r.height;PTR.t=performance.now();PTR.mouse=true}if(joy.on&&e.pointerId===joy.id){joy.x=e.clientX;joy.y=e.clientY}});
 const jEnd=e=>{if(e.pointerId===joy.id){joy.on=false;joy.id=null}};cv.addEventListener('pointerup',jEnd);cv.addEventListener('pointercancel',jEnd);
-}
+})();
 </script>
 </body>
 </html>
