@@ -209,7 +209,10 @@ h2{font:400 32px/1.1 "Black Han Sans",sans-serif;margin:0 0 14px;color:#fff}
 <div id="news" class="ov" hidden style="z-index:32">
  <div class="panel">
   <h2>공지사항</h2>
-  <p class="ver">12월 2일 패치</p>
+  <p class="ver">12월 3일 패치</p>
+  <h3>밸런스</h3><ul><li>일반 몹 체력 약 8%, 공격력 약 7% 상승 · 스폰 조금 증가</li><li>15분 이후 성장 완화를 살짝 줄여서 다시 조금 어렵게</li><li>일반 보스(가위·압정·스테이플러) 체력 약 28% 증가</li><li>백지의 군주 체력 약 11%·공격력 약 10% 감소</li><li>무(無)의 마왕 체력 15%·공격력 약 11% 감소</li></ul>
+  <h3>기타</h3><ul><li>닉네임 변경은 <b>한 달에 한 번</b>만 가능</li><li>관리자 선물 전용 <b>특별 칭호 11종</b> 추가</li></ul>
+  <p class="ver" style="margin-top:14px">12월 2일 패치</p>
   <h3>캐릭터 외형</h3><ul><li><b>포스트잇 · 크레용 · 계산기</b> 외형 리뉴얼 (기본 폼도 덩치 업)</li><li><b>주사위</b> 강화: 몸 주위를 도는 주사위, 떠다니는 카드·칩, 각성하면 등 뒤에 룰렛 후광 (최종폼은 황금 룰렛)</li><li>캐릭터 선택창 그림 전부 새로 교체 · 마우스 올리면 최종폼 미리보기</li></ul>
   <h3>밸런스</h3><ul><li>일반 몹 체력 약 20%, 공격력 약 15% 상승</li><li>몹 스폰 수 20% 감소, 한 화면 최대 몹 수도 감소</li><li>독 뱉는 몹 출현 절반으로 감소, 얼음 뱉는 몹도 조금 감소</li><li>광폭화 몹 출현 · 광폭화 확률 절반으로 감소</li><li>일반 몹 경험치 15% 증가 (몹이 줄어든 만큼 보정)</li><li>황금 낙서 이동속도 감소 → 잡기 쉬워짐</li></ul>
   <h3>난이도 조정 (추가)</h3><ul><li>광폭화 몹 대폭 감소 (출현·광폭화 확률 둘 다 3분의 1 수준)</li><li>15분 이후 몹 체력·공격력 성장 크게 완화 → 1~15분이랑 비슷한 체감</li><li>15분 이후 몹 스폰 점점 감소</li><li>12분쯤 고비 완화 (자폭 몹 비중↓, 중반 보정 구간 확대)</li><li>보스는 그대로</li></ul>
@@ -634,7 +637,7 @@ const FB_CFG={apiKey:'AIzaSyCJ7wGfuP_FYKgtJAn3VS0PTrK4yapkKtM',authDomain:'oryan
 const FB={user:null,auth:null,db:null,ready:false,err:false};
 const SAVE0=()=>({best:{t:0,k:0},unl:{},king:0,exec:0,games:0});
 let SAVE=SAVE0();try{localStorage.removeItem('ds-save');localStorage.removeItem('ds-best')}catch(e){}
-const ME={nick:'',ban:null};let meT=0;
+const ME={nick:'',ban:null,nickAt:0};let meT=0;
 const banOn=()=>!!(ME.ban&&(!ME.ban.until||ME.ban.until>Date.now()));
 const ACH0=()=>({st:{games:0,kills:0,boss:0,gold:0,jack:0,coopW:0,maxT:0,maxK:0,maxLv:0,evo4:0,curse3:0},clr:{},ttl:{},eq:''});
 let ACH=ACH0();try{const a=JSON.parse(localStorage.getItem('ds-ach')||'null');if(a)ACH=mergeAch(ACH0(),a)}catch(e){}
@@ -653,7 +656,7 @@ async function initFB(){
     firebase.initializeApp(FB_CFG);FB.auth=firebase.auth();FB.db=firebase.firestore();FB.ready=true;
     FB.auth.getRedirectResult().catch(()=>{});
     FB.auth.onAuthStateChanged(async u=>{FB.user=u||null;updAcct();
-      if(u){try{const d=await FB.db.collection('users').doc(u.uid).get();SAVE=d.exists?mergeSave(SAVE0(),d.data()):SAVE0();best=SAVE.best;if(d.exists&&d.data().ach)ACH=mergeAch(ACH,d.data().ach);ttlCheck(true);achSave();updTtlUI();if(!G)showMenu();ME.nick=d.exists&&d.data().nick||'';toast((ME.nick||u.displayName||'')+' 로그인 · 기록 불러옴');meApply(d.exists?d.data():{});if(!ME.nick)setTimeout(()=>openNick(true),600);meTick()}catch(e){toast('클라우드 저장을 불러오지 못했어요')}}else{SAVE=SAVE0();best={t:0,k:0};ME.nick='';ME.ban=null;$('banned').hidden=true;if(!G)showMenu()}
+      if(u){try{const d=await FB.db.collection('users').doc(u.uid).get();SAVE=d.exists?mergeSave(SAVE0(),d.data()):SAVE0();best=SAVE.best;if(d.exists&&d.data().ach)ACH=mergeAch(ACH,d.data().ach);ttlCheck(true);achSave();updTtlUI();if(!G)showMenu();ME.nick=d.exists&&d.data().nick||'';ME.nickAt=d.exists&&d.data().nickAt||0;toast((ME.nick||u.displayName||'')+' 로그인 · 기록 불러옴');meApply(d.exists?d.data():{});if(!ME.nick)setTimeout(()=>openNick(true),600);meTick()}catch(e){toast('클라우드 저장을 불러오지 못했어요')}}else{SAVE=SAVE0();best={t:0,k:0};ME.nick='';ME.ban=null;$('banned').hidden=true;if(!G)showMenu()}
       updAcct()});
     updAcct()}catch(e){FB.err=true;updAcct()}}
 function login(){if(!FB.ready){toast(FB.err?'로그인을 불러오지 못했어요':'로그인 준비 중');return}const pv=new firebase.auth.GoogleAuthProvider();pv.setCustomParameters({prompt:'select_account'});
@@ -715,10 +718,10 @@ const ETYPE={
 };
 const MIN=()=>G.t/60;
 function spawn(type,x,y,mul=1){
-  const T=ETYPE[type],d=MIN(),pwr=G.weapons.reduce((a,w)=>a+(w.evo===2?2:w.evo?1:0),0),ez=Math.max(0,1-Math.abs(d-10.5)/6)*Math.max(0,1-pwr/3),dq=d>15?15+(d-15)*.5:d,hm=(1+.3*dq+.028*dq*dq+.0012*dq*dq*dq)*(1-.22*ez),p=P();
+  const T=ETYPE[type],d=MIN(),pwr=G.weapons.reduce((a,w)=>a+(w.evo===2?2:w.evo?1:0),0),ez=Math.max(0,1-Math.abs(d-10.5)/6)*Math.max(0,1-pwr/3),dq=d>15?15+(d-15)*.6:d,hm=(1+.3*dq+.028*dq*dq+.0012*dq*dq*dq)*(1-.22*ez),p=P();
   if(x==null){const a=rnd(0,TAU),r=Math.hypot(W,H)/2+60;x=p.x+Math.cos(a)*r;y=p.y+Math.sin(a)*r}
-  const bk=(type==='king'||type==='exec')?.3:.3,pw=(G.weapons.filter(w=>w.evo>=1).length+G.weapons.filter(w=>w.evo===2).length)*bk,hp=(type==='exec'?1:T.boss?.9:1.04)*(G.pl?(T.boss?1+.85*(G.pl.length-1):1+.5*(G.pl.length-1)):1)*(T.boss?T.hp*(1+d*.15)*mul*(1+pw):T.hp*hm*(1+pw*.2)*((type==='spit'||type==='frost')?1+pw*.4:1))*AD().ehp*(T.boss?1+.1*augN():(1+.06*augN()));
-  const e={type,x,y,r:T.r,hp,max:hp,spd:T.spd*(T.boss?(mul>1?1.15:1):1+Math.min(.4,d*.02)),dmg:T.dmg*(T.boss?1+d/9:1+Math.min(d,15)/9+Math.max(0,d-15)/20)*(T.boss?(type==='exec'?(mul>1?1:.85):mul>1?.9:.78):.8)*AD().edm*(1+(T.boss?.045:.02)*augN())*(G.pl?1+.12*(G.pl.length-1):1),xp:T.boss?T.xp:T.xp*1.15,spr:T.spr?SPR[T.spr]:null,col:T.col,kb:T.kb??1,boss:T.boss||0,vx:0,vy:0,flash:0,cdc:0,shot:rnd(1,2.5),bob:rnd(0,TAU),dead:false,shoot:T.shoot,touch:T.touch,mul};
+  const bk=(type==='king'||type==='exec')?.3:.3,pw=(G.weapons.filter(w=>w.evo>=1).length+G.weapons.filter(w=>w.evo===2).length)*bk,hp=(type==='exec'?.85:type==='king'?.8:T.boss?1.15:1.12)*(G.pl?(T.boss?1+.85*(G.pl.length-1):1+.5*(G.pl.length-1)):1)*(T.boss?T.hp*(1+d*.15)*mul*(1+pw):T.hp*hm*(1+pw*.2)*((type==='spit'||type==='frost')?1+pw*.4:1))*AD().ehp*(T.boss?1+.1*augN():(1+.06*augN()));
+  const e={type,x,y,r:T.r,hp,max:hp,spd:T.spd*(T.boss?(mul>1?1.15:1):1+Math.min(.4,d*.02)),dmg:T.dmg*(T.boss?1+d/9:1+Math.min(d,15)/9+Math.max(0,d-15)/20)*(T.boss?(type==='exec'?(mul>1?1:.76):type==='king'?.7:mul>1?.9:.78):.86)*AD().edm*(1+(T.boss?.045:.02)*augN())*(G.pl?1+.12*(G.pl.length-1):1),xp:T.boss?T.xp:T.xp*1.15,spr:T.spr?SPR[T.spr]:null,col:T.col,kb:T.kb??1,boss:T.boss||0,vx:0,vy:0,flash:0,cdc:0,shot:rnd(1,2.5),bob:rnd(0,TAU),dead:false,shoot:T.shoot,touch:T.touch,mul};
   if(T.boss){e.st='chase';e.stT=1.5;e.cnt=0;e.sa=0;e.ang=0;e.name=T.name+(mul>1?' · 강화':'');e.sub=T.sub}
   else if(type!=='rage'&&Math.random()<Math.min(.02,Math.max(0,(d-8)*.0015))*G.cm.rage){e.rage=1e9;e.bers=1;e.hp*=1.6;e.max=e.hp;e.spd*=.85;e.xp*=2}
   G.e.push(e);return e;
@@ -733,7 +736,7 @@ function spawner(dt){
     }}
   if(G.kingDown||G.dread||(G.arena&&!G.arena.open))return;
   if(AD().nosp)return;if(G.e.length>Math.min(440+(G.pl?90*(G.pl.length-1):0),(40+t*.43)*(G.rrMob?1.1:1)))return;
-  const pwr=G.weapons.reduce((a,w)=>a+(w.evo===2?2:w.evo?1:0),0),ez=Math.max(0,1-Math.abs(d-10.5)/6)*Math.max(0,1-pwr/3),rate=.8*Math.min(18,.65+d*.9+.02*d*d)*(1-.25*ez)*(1+.04*pwr)*(1+.035*augN())*(d>15?Math.max(.82,1-(d-15)*.025):1);G.spawnAcc+=dt*rate*(G.pl?1+.7*(G.pl.length-1):1)*(G.arena?.6:1)*(G.rrMob?1.1:1);
+  const pwr=G.weapons.reduce((a,w)=>a+(w.evo===2?2:w.evo?1:0),0),ez=Math.max(0,1-Math.abs(d-10.5)/6)*Math.max(0,1-pwr/3),rate=.86*Math.min(18,.65+d*.9+.02*d*d)*(1-.25*ez)*(1+.04*pwr)*(1+.035*augN())*(d>15?Math.max(.82,1-(d-15)*.025):1);G.spawnAcc+=dt*rate*(G.pl?1+.7*(G.pl.length-1):1)*(G.arena?.6:1)*(G.rrMob?1.1:1);
   while(G.spawnAcc>=1){G.spawnAcc--;const w=[['blob',1]];
     if(d>1)w.push(['fast',Math.min(.9,(d-1)/2)]);if(d>3)w.push(['tank',Math.min(.4,(d-3)/8)]);if(d>4)w.push(['spit',Math.min(.15,(d-4)/14)]);
     if(d>6)w.push(['glue',Math.min(.3,(d-6)/8)]);if(d>9)w.push(['frost',Math.min(.19,(d-9)/10)]);if(d>12)w.push(['bomb',Math.min(.25,(d-12)/9)]);if(d>7)w.push(['rage',Math.min(.03,(d-7)/40)]);
@@ -2500,10 +2503,20 @@ const TTL=[
  ['dfriend','개발자의 친구','개발자와 친한 사이 인증',()=>[ACH.ttl.dfriend?1:0,1],null,1],
  ['champ','대회 우승자','낙서 서바이벌 대회 우승',()=>[ACH.ttl.champ?1:0,1],null,1],
  ['hof','명예의 전당','운영자가 인정한 전설적인 기록',()=>[ACH.ttl.hof?1:0,1],null,1],
- ['dev','개발자','낙서 서바이벌을 만든 사람',()=>[ACH.ttl.dev?1:0,1],null,1]
+ ['dev','개발자','낙서 서바이벌을 만든 사람',()=>[ACH.ttl.dev?1:0,1],null,1],
+ ['og','1세대 생존자','첫 시즌부터 버텨 온 유저',()=>[ACH.ttl.og?1:0,1],null,1],
+ ['vip','VIP','운영자가 특별히 대우하는 유저',()=>[ACH.ttl.vip?1:0,1],null,1],
+ ['artist','낙서 화가','멋진 팬아트를 그려 준 유저',()=>[ACH.ttl.artist?1:0,1],null,1],
+ ['helper','친절한 선배','다른 유저를 도와준 유저',()=>[ACH.ttl.helper?1:0,1],null,1],
+ ['event','이벤트 당첨자','이벤트에 당첨된 유저',()=>[ACH.ttl.event?1:0,1],null,1],
+ ['speed','스피드러너','엄청 빠른 클리어 기록 보유',()=>[ACH.ttl.speed?1:0,1],null,1],
+ ['streamer','스트리머','낙서 서바이벌 방송·영상 제작자',()=>[ACH.ttl.streamer?1:0,1],null,1],
+ ['mvp','이달의 MVP','이번 달 가장 활약한 유저',()=>[ACH.ttl.mvp?1:0,1],null,1],
+ ['partner','공식 파트너','낙서 서바이벌 공식 파트너',()=>[ACH.ttl.partner?1:0,1],null,1],
+ ['dgod','낙서의 신','모든 것을 정복한 전설',()=>[ACH.ttl.dgod?1:0,1],null,1]
 ];
 for(const c of CHARS)TTL.push(['c_'+c.id,RELIC[c.id]?RELIC[c.id].form:c.n,c.n+'(으)로 백지의 군주 처치',()=>[ACH.clr[c.id]>=1?1:0,1],c]);
-const TGN=['일반','희귀','영웅','전설','신성'],TGR={first:0,reg:1,addict:2,s10:0,s20:1,king:2,void:3,all8:3,allv:4,k3000:1,k30000:1,k200000:3,boss:1,gold:1,jack:0,lucky:2,lv100:2,evo4:3,curse3:2,coop:1,coop5:2,c_cut:3,gm:4,beta:3,found:3,bug:3,idea:3,dfriend:3,champ:4,hof:4,dev:4};const tgOf=id=>TGR[id]??(id.indexOf('c_')===0?2:0);
+const TGN=['일반','희귀','영웅','전설','신성'],TGR={first:0,reg:1,addict:2,s10:0,s20:1,king:2,void:3,all8:3,allv:4,k3000:1,k30000:1,k200000:3,boss:1,gold:1,jack:0,lucky:2,lv100:2,evo4:3,curse3:2,coop:1,coop5:2,c_cut:3,gm:4,beta:3,found:3,bug:3,idea:3,dfriend:3,champ:4,hof:4,dev:4,og:3,vip:3,artist:3,helper:3,event:3,speed:3,streamer:3,mvp:4,partner:4,dgod:4};const tgOf=id=>TGR[id]??(id.indexOf('c_')===0?2:0);
 const ttlName=id=>{const t=TTL.find(x=>x[0]===id);return t?t[1]:''};
 function ttlCheck(silent){const nw=[];for(const t of TTL){if(ACH.ttl[t[0]])continue;const [v,n]=t[3]();if(v>=n){ACH.ttl[t[0]]=1;nw.push('['+TGN[tgOf(t[0])]+'] '+t[1])}}if(nw.length&&!silent){nw.forEach((n,i)=>setTimeout(()=>toast('🏅 칭호 획득 · '+n,true),900+i*900));try{localStorage.setItem('ds-ttlNew','1')}catch(e){}}return nw}
 function recRun(win,coop,o){try{if(!G)return;if(isAdmin()&&(G.admU||ADM.god||ADM.ehp!==1||ADM.edm!==1||ADM.pdm!==1||ADM.xp!==1||ADM.spd!==1))return;o=o||{};const st=ACH.st,t=o.t??G.t,k=o.k??G.kills,lv=o.lv??G.lvl,ex=o.ex??!!G.execDown,kind=coop?(CHARS[charIdx]||CHARS[0]).id:G.p.kind;
@@ -2535,12 +2548,13 @@ function meApply(D){D=D||{};ME.ban=D.ban||null;if(banOn())showBan();else $('bann
 async function meTick(){clearTimeout(meT);if(!FB.user||!FB.db)return;try{const u=FB.user,ref=FB.db.collection('users').doc(u.uid);if(!document.hidden){const d=await ref.get();if(d.exists){ME.nick=d.data().nick||ME.nick;meApply(d.data())}await ref.set({seen:Date.now(),name:u.displayName||''},{merge:true})}}catch(e){}meT=setTimeout(meTick,90000)}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&FB.user)meTick()});
 const NICK_RE=/^[가-힣a-zA-Z0-9_]{2,10}$/;
-function openNick(first){if(!FB.user){toast('로그인해야 닉네임을 정할 수 있어요');return}$('nickIn').value=ME.nick||'';$('nickMsg').textContent=first?'처음 오셨네요! 게임에서 쓸 닉네임을 정해주세요':'';$('nick').hidden=false;setTimeout(()=>$('nickIn').focus(),50)}
+function openNick(first){if(!FB.user){toast('로그인해야 닉네임을 정할 수 있어요');return}$('nickIn').value=ME.nick||'';{const left=ME.nick&&ME.nickAt&&!isAdmin()?ME.nickAt+30*86400e3-Date.now():0;$('nickMsg').textContent=first?'처음 오셨네요! 게임에서 쓸 닉네임을 정해주세요':left>0?'다음 변경 가능: '+Math.ceil(left/86400e3)+'일 뒤 (한 달에 한 번)':'닉네임은 한 달에 한 번만 바꿀 수 있어요'}$('nick').hidden=false;setTimeout(()=>$('nickIn').focus(),50)}
 $('nickLater').onclick=()=>{$('nick').hidden=true};
 $('nickOk').onclick=async()=>{const v=$('nickIn').value.trim(),m=$('nickMsg');if(!NICK_RE.test(v)){m.textContent='2~10글자, 한글·영어·숫자·_ 만 가능해요';return}if(v===ME.nick){$('nick').hidden=true;return}
+  const NCD=30*86400e3,left=ME.nick&&ME.nickAt&&!isAdmin()?ME.nickAt+NCD-Date.now():0;if(left>0){m.textContent='닉네임은 한 달에 한 번만 바꿀 수 있어요 · '+Math.ceil(left/86400e3)+'일 뒤에 가능';return}
   m.textContent='확인 중…';const db=FB.db,uid=FB.user.uid,low=v.toLowerCase();
   try{const nd=await db.collection('nicks').doc(low).get();if(nd.exists&&nd.data().uid!==uid){m.textContent='이미 누가 쓰고 있는 닉네임이에요';return}await db.collection('nicks').doc(low).set({uid,nick:v});if(ME.nick&&ME.nick.toLowerCase()!==low)db.collection('nicks').doc(ME.nick.toLowerCase()).delete().catch(()=>{})}catch(e){}
-  try{await db.collection('users').doc(uid).set({nick:v,nickL:low},{merge:true});ME.nick=v;$('nick').hidden=true;updAcct();toast('닉네임 설정 완료 · '+v,true)}catch(e){m.textContent='저장하지 못했어요. 잠시 후 다시 시도해 주세요'}};
+  try{const nat=Date.now();await db.collection('users').doc(uid).set({nick:v,nickL:low,nickAt:nat},{merge:true});ME.nick=v;ME.nickAt=nat;$('nick').hidden=true;updAcct();toast('닉네임 설정 완료 · '+v,true)}catch(e){m.textContent='저장하지 못했어요. 잠시 후 다시 시도해 주세요'}};
 $('nickIn').addEventListener('keydown',e=>{if(e.key==='Enter')$('nickOk').click()});
 $('nickBtn').onclick=()=>openNick(false);
 $('banOut').onclick=()=>{if(FB.auth)FB.auth.signOut();$('banned').hidden=true};
@@ -2567,7 +2581,7 @@ function drawUsers(){const q=$('uQ').value.trim().toLowerCase(),onl=$('uOn').che
     L.append(r)}}
 $('uRef').onclick=loadUsers;$('uQ').oninput=drawUsers;$('uOn').onchange=drawUsers;
 document.querySelector('.aTabs [data-t=users]').addEventListener('click',()=>{if(!UL.length)loadUsers()});
-const openDex=()=>{buildDex();$('dex').hidden=false;$('dexClose').focus()};$('dexBtn').onclick=openDex;$('howBtn').onclick=()=>{$('how').hidden=false};{const NV='1202f';let seen='';try{seen=localStorage.getItem('nsV')||''}catch(e){}const nb=$('newsBtn');if(seen!==NV){nb.classList.add('nw');$('news').hidden=false}nb.onclick=()=>{$('news').hidden=false};$('newsClose').onclick=()=>{$('news').hidden=true;nb.classList.remove('nw');setTimeout(updTtlUI,0);try{localStorage.setItem('nsV',NV)}catch(e){}}}$('howClose').onclick=()=>{$('how').hidden=true};$('dexBtn2').onclick=openDex;$('dexBtn3').onclick=openDex;$('dexBtnD').onclick=openDex;$('rrBtn').onclick=()=>{if(G&&G.guest)nSend(NET.conn,{t:'rr'});else reroll()};$('dexClose').onclick=()=>{$('dex').hidden=true};
+const openDex=()=>{buildDex();$('dex').hidden=false;$('dexClose').focus()};$('dexBtn').onclick=openDex;$('howBtn').onclick=()=>{$('how').hidden=false};{const NV='1203a';let seen='';try{seen=localStorage.getItem('nsV')||''}catch(e){}const nb=$('newsBtn');if(seen!==NV){nb.classList.add('nw');$('news').hidden=false}nb.onclick=()=>{$('news').hidden=false};$('newsClose').onclick=()=>{$('news').hidden=true;nb.classList.remove('nw');setTimeout(updTtlUI,0);try{localStorage.setItem('nsV',NV)}catch(e){}}}$('howClose').onclick=()=>{$('how').hidden=true};$('dexBtn2').onclick=openDex;$('dexBtn3').onclick=openDex;$('dexBtnD').onclick=openDex;$('rrBtn').onclick=()=>{if(G&&G.guest)nSend(NET.conn,{t:'rr'});else reroll()};$('dexClose').onclick=()=>{$('dex').hidden=true};
 $('again').onclick=()=>{if(NET.on){if(NET.host)netStart()}else newGame()};$('toMenu').onclick=()=>{netClose();showMenu()};
 $('netBtn').onclick=()=>{try{$('netName').value=ME.nick||localStorage.getItem('ds-name')||''}catch(e){}$('net').hidden=false;$('netRoom').hidden=!NET.on;netMsg(NET.on?'':'방을 만들거나 친구 방 코드로 참가해줘')};$('netClose').onclick=()=>{if(!G)netClose();$('net').hidden=true};$('toRoom').onclick=()=>{$('net').hidden=false;$('netRoom').hidden=false;netLobbyUI();netMsg(NET.host?'캐릭터 바꾸고 시작 누르면 다시 시작해요':'캐릭터 바꾸고 방장이 시작하길 기다려줘')};$('netHostBtn').onclick=netHost;$('netJoinBtn').onclick=netJoin;$('netGo').onclick=netStart;$('netCode').onkeydown=e=>{if(e.key==='Enter')netJoin()};
 $('resume').onclick=()=>pause(false);$('quit').onclick=()=>{netClose();showMenu()};$('pauseBtn').onclick=()=>pause(true);
