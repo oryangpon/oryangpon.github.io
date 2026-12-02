@@ -487,7 +487,7 @@ function newGame(){
   last=performance.now();
 }
 function addWeapon(id){G.weapons.push({id,lv:1,t:.4,ang:0,evo:0})}
-function xpNeed(l){return Math.floor(3+l*2.6+Math.pow(l,1.4))}
+function xpNeed(l){return Math.floor((3+l*2.6+Math.pow(l,1.4))*(1+Math.max(0,l-50)*.04))}
 
 /* ---------- spatial hash ---------- */
 const CELL=70;let grid=new Map();
@@ -860,7 +860,7 @@ const LEGI={chain:'ink',vamp:'heal',shards:'cutter',stop:'compass',zap:'beam',ma
 const DUO=[{id:'pb',a:'pencil',b:'beam',n:'레이저 필기',d:'1.2초마다 가까운 적 6명에게 관통 광선 탄 (38 피해)'},{id:'ec',a:'eraser',b:'compass',n:'회오리 지우개',d:'4초마다 주변 잡몹을 끌어당긴 뒤 폭발 (75 피해)'},{id:'ir',a:'ink',b:'ruler',n:'먹물 측량',d:'3초마다 적 4명 위치에 먹물 폭발 (55 피해)'},{id:'sp',a:'sticky',b:'pencil',n:'종이비행기 편대',d:'2초마다 회전하는 종이 탄 8발 (32 피해)'},{id:'bi',a:'beam',b:'ink',n:'번개 먹구름',d:'2.5초마다 적 5명에게 보라 낙뢰 (70 피해)'},{id:'cr',a:'compass',b:'ruler',n:'정밀 제도',d:'5초마다 16방향 관통 파편 (45 피해)'},{id:'ce',a:'cutter',b:'eraser',n:'수정 칼날',d:'3초마다 적 6명을 둔화시키고 칼날 발사 (40 피해)'}];
 const CURSE={blood:['피의 계약','받는 피해 +30% · 대신 공격력 +40%','lead'],thin:['얇은 종이','최대 체력 -40% · 대신 경험치 +60%, 쿨다운 -10%','memo'],rush:['폭주 펜','적 이동 속도 +20% · 대신 공격력 +30%, 범위 +15%','shoes'],debt:['빚진 시간','회복량 -60% · 대신 치명타 +20%, 치명 피해 +50%','lunch'],mad:['광기의 낙서','광폭화 몹 3배 · 대신 경험치 +50%, 공격력 +20%','refill'],gcan:['유리 대포','방어력 -5 · 대신 공격력 +50%','glass']};
 function cm0(){return {dmg:0,cd:0,area:0,crit:0,critD:0,taken:1,healM:1,xp:1,espd:1,rage:1,arm:0,spd:0}}
-function augN(){return G.leg?Object.keys(G.leg).length+Object.keys(G.duo).length*1.5+Object.keys(G.curse).length*.5:0}
+function augN(){return G.leg?Object.keys(G.leg).length+Object.keys(G.duo).length*1.5+Object.keys(G.curse).length*.5+(G.ovrN||0)*.15:0}
 function lfxRing(x,y,r,col){if(G.lfx.length<60)G.lfx.push({k:'ring',x,y,r,col,life:.35,max:.35})}
 function lBoom(x,y,r,dmg,col){const nt=G.noTxt;G.noTxt=nt||G.lfx.length>25;near(x,y,r+30,e=>{if(!e.dead&&Math.hypot(e.x-x,e.y-y)<r+e.r){const dx=e.x-x,dy=e.y-y,d=Math.hypot(dx,dy)||1;hit(e,dmg,dx/d,dy/d,.6)}});G.noTxt=nt;lfxRing(x,y,r,col);if(G.parts.length<420)burst(x,y,col,6,r*1.6)}
 function lZap(n,dmg,col,R){const ts=nearest(14,R||520);for(let i=0;i<n&&ts.length;i++){const e=ts.splice(Math.floor(Math.random()*ts.length),1)[0];if(G.lfx.length<60)G.lfx.push({k:'bolt',x0:e.x+rnd(-30,30),y0:e.y-260,x1:e.x,y1:e.y,col,life:.25,max:.25,sd:Math.random()*99});hit(e,dmg,0,0,0);if(G.parts.length<450)burst(e.x,e.y,col,5,140)}}
@@ -888,7 +888,7 @@ function augInject(res){const t=G.t,prot=o=>['evo','leg','duo','curse'].includes
   const duos=DUO.filter(d=>!G.duo[d.id]&&G.weapons.some(w=>w.id===d.a&&w.evo>=1)&&G.weapons.some(w=>w.id===d.b&&w.evo>=1));
   if(duos.length&&Math.random()<.6)rep({kind:'duo',id:pick(duos).id});
   const legs=Object.keys(LEG).filter(k=>!(k in G.leg));
-  if(t>=900&&legs.length){const fi=res.findIndex(o=>o.kind==='stat'||o.kind==='heal');if(fi>=0&&Math.random()<.4)res[fi]={kind:'leg',id:pick(legs)};else if(legs.length&&Math.random()<(t>=1200?.3:.2))rep({kind:'leg',id:pick(legs)})}
+  if(t>=900&&legs.length){const fi=res.findIndex(o=>o.kind==='stat'||o.kind==='heal'||o.kind==='ovr');if(fi>=0&&Math.random()<.4)res[fi]={kind:'leg',id:pick(legs)};else if(legs.length&&Math.random()<(t>=1200?.3:.2))rep({kind:'leg',id:pick(legs)})}
   const cs=Object.keys(CURSE).filter(k=>!G.curse[k]);if(t>=600&&cs.length&&Object.keys(G.curse).length<3&&Math.random()<.15)rep({kind:'curse',id:pick(cs)});
 }
 function drawLeg(p){ctx.save();ctx.globalCompositeOperation='lighter';
@@ -916,6 +916,7 @@ function options(chest){
   for(const id in PASS){if(hid&&id==='refill')continue;const l=pl(id);if(l&&l<PASS[id].max)o.push({kind:'p',id,up:true,wt:2});else if(!l&&np<MAXP)o.push({kind:'p',id,up:false,wt:1.3})}
   while(res.length<3&&o.length){let s=o.reduce((a,x)=>a+x.wt,0),r=Math.random()*s,i=0;for(;i<o.length;i++){if((r-=o[i].wt)<=0)break}res.push(o.splice(Math.min(i,o.length-1),1)[0])}
   const sc=['whet','grit','focus'].filter(k=>!(k==='focus'&&G.sb.cd>=.24)&&!(k==='whet'&&G.sb.dmg>=.599)&&!(k==='grit'&&(G.sb.hp||0)>=100));while(res.length<3&&sc.length)res.push({kind:'stat',id:sc.splice(Math.floor(Math.random()*sc.length),1)[0]});
+  {const O=G.ov||{},ov=['op','oc','oh','oa'].filter(k=>(O[k]||0)<{op:20,oc:10,oh:25,oa:15}[k]);while(res.length<3&&ov.length)res.push({kind:'ovr',id:ov.splice(Math.floor(Math.random()*ov.length),1)[0]})}
   {const RG=['pencil','ruler','beam','ink','sticky'],hasR=G.weapons.some(w=>RG.includes(w.id));if(!chest&&G.t>=200&&!hasR&&G.weapons.length<MAXW&&!res.some(o=>o.kind==='w'&&RG.includes(o.id))){const c=RG.filter(id=>!lvOf(id));if(c.length){const o={kind:'w',id:c[Math.floor(Math.random()*c.length)],up:false,wt:2};let k=res.length-1;while(k>0&&res[k].kind==='evo')k--;if(res.length<3)res.push(o);else res[k]=o}}}
   if(!chest)augInject(res);
   if(!res.length)res.push({kind:'heal'});
@@ -923,8 +924,9 @@ function options(chest){
 }
 let curOpts=[];
 function cardInfo(o){
-  if(o.kind==='leg'){const D=LEG[o.id];return {name:D[0],desc:D[1],tag:'전설 증강',ic:ICON[LEGI[o.id]],r:4,rar:'★ 전설 증강 ★'}}
-  if(o.kind==='duo'){const D=DUO.find(d=>d.id===o.id);return {name:D.n,desc:D.d,tag:WEAP[D.a].n+' + '+WEAP[D.b].n,ic:ICON[D.a],r:4,rar:'★ 듀오 증강 ★'}}
+  if(o.kind==='ovr'){const S={op:['과충전 · 공격력','공격력 +2% (최대 +40%)',ICON.lead],oc:['과충전 · 속사','쿨다운 -1% (최대 -10%)',ICON.glass],oh:['과충전 · 체력','최대 체력 +8, 체력 8 회복 (최대 +200)',ICON.lunch],oa:['과충전 · 범위','범위 +2% (최대 +30%)',ICON.lens]}[o.id];return {name:S[0],desc:S[1],tag:'과충전',ic:S[2],r:2,rar:'희귀 · 과충전'}}
+  if(o.kind==='leg'){const D=LEG[o.id];return {name:D[0],desc:D[1],tag:'초월 강화',ic:ICON[LEGI[o.id]],r:4,rar:'★ 초월 강화 ★'}}
+  if(o.kind==='duo'){const D=DUO.find(d=>d.id===o.id);return {name:D.n,desc:D.d,tag:WEAP[D.a].n+' + '+WEAP[D.b].n,ic:ICON[D.a],r:4,rar:'★ 증강 융합 ★'}}
   if(o.kind==='curse'){const D=CURSE[o.id];return {name:D[0],desc:D[1],tag:'저주 · 대가 있음',ic:ICON[D[2]],r:5,rar:'☠ 저주 증강'}}
   if(o.kind==='heal')return {name:'야식',desc:'체력 25 회복',tag:'회복',ic:ICON.heal,r:1,rar:'일반'};
   if(o.kind==='stat'){const S={whet:['숫돌','공격력 +6% (최대 +60%)',ICON.lead],grit:['단련','최대 체력 +10 (최대 +100), 체력 10 회복',ICON.lunch],focus:['집중','쿨다운 -3% (최대 -24%)',ICON.glass]}[o.id];return {name:S[0],desc:S[1],tag:'강화',ic:S[2],r:1,rar:'일반 · 강화'}}
@@ -935,7 +937,9 @@ function cardInfo(o){
 }
 function openLevel(){
   const chest=G.chestPending>0;G.state='lv';G.jack=(!chest&&G.t>=600&&Math.random()<.07)?1:0;$('lvTitle').textContent=chest?'보스 상자':G.jack?'★ 잭팟! 카드 3장 전부 획득 ★':'증강 선택';sfx(chest?'chest':'lv');
-  G.rrLeft=1;G.lvChest=chest;curOpts=options(chest);drawCards()}
+  G.rrLeft=1;G.lvChest=chest;curOpts=options(chest);
+  if(!chest&&!G.jack&&curOpts.every(o=>o.kind==='stat'||o.kind==='ovr'||o.kind==='heal')){const o=curOpts[Math.floor(Math.random()*curOpts.length)],nm=cardInfo(o).name;curOpts=[o];choose(0);const p=P();G.texts.push({x:p.x,y:p.y-44,v:'자동 강화 · '+nm,life:1.2,big:true,col:'#7fd0ff'});return}
+  drawCards()}
 function drawCards(){const box=$('cards'),rb=$('rrBtn');rb.disabled=!G.rrLeft;rb.textContent=G.rrLeft?'리롤 [R] · 다음 레벨까지 몬스터 +10%':'리롤 사용함';box.replaceChildren();
   curOpts.forEach((o,i)=>{const I=cardInfo(o),b=document.createElement('button');b.type='button';b.className='card r'+I.r;
     b.innerHTML=IC(I.ic);const t=document.createElement('span');t.className='txt';
@@ -955,8 +959,9 @@ function choose(i){
     else if(sg&&o.st===2){const R=RELIC[p.kind];applyRelic(p);fxReq={big:2,old:ot,label:'최종폼 · '+R.form,col:'#ffe9a0'}}
     else fxReq={big:0,old:ot,label:X.n+' · '+(o.st===2?'2차':'1차')+' 각성',col:o.st===2?'#ff8a3d':'#ffd23f'}}
   else if(o.kind==='stat'){if(o.id==='whet')G.sb.dmg+=.06;else if(o.id==='grit'){G.sb.hp=(G.sb.hp||0)+10;P().maxhp+=10;heal(10)}else G.sb.cd=Math.min(.24,G.sb.cd+.03)}
-  else if(o.kind==='leg'){G.leg[o.id]=1;const c=G.cm;if(o.id==='giant'){c.area+=.25;P().maxhp+=30;heal(30)}if(o.id==='haste'){c.cd+=.12;c.spd+=.1}if(o.id==='crit'){c.crit+=.15;c.critD+=.5}if(o.id==='xpboost')c.xp*=1.3;fxReq={big:0,old:P().tier,label:'전설 · '+LEG[o.id][0],col:'#ffd23f'}}
-  else if(o.kind==='duo'){G.duo[o.id]=1;fxReq={big:1,old:P().tier,label:'듀오 · '+DUO.find(d=>d.id===o.id).n,col:'#ffe9a0'}}
+  else if(o.kind==='ovr'){G.ovrN=(G.ovrN||0)+1;G.ov=G.ov||{};G.ov[o.id]=(G.ov[o.id]||0)+1;const c=G.cm;if(o.id==='op')c.dmg+=.02;else if(o.id==='oc')c.cd+=.01;else if(o.id==='oh'){P().maxhp+=8;heal(8)}else c.area+=.02}
+  else if(o.kind==='leg'){G.leg[o.id]=1;const c=G.cm;if(o.id==='giant'){c.area+=.25;P().maxhp+=30;heal(30)}if(o.id==='haste'){c.cd+=.12;c.spd+=.1}if(o.id==='crit'){c.crit+=.15;c.critD+=.5}if(o.id==='xpboost')c.xp*=1.3;fxReq={big:0,old:P().tier,label:'초월 강화 · '+LEG[o.id][0],col:'#ffd23f'}}
+  else if(o.kind==='duo'){G.duo[o.id]=1;fxReq={big:1,old:P().tier,label:'증강 융합 · '+DUO.find(d=>d.id===o.id).n,col:'#ffe9a0'}}
   else if(o.kind==='curse'){G.curse[o.id]=1;const c=G.cm,p=P();({blood:()=>{c.taken*=1.3;c.dmg+=.4},thin:()=>{p.maxhp=Math.round(p.maxhp*.6);p.hp=Math.min(p.hp,p.maxhp);c.xp*=1.6;c.cd+=.1},rush:()=>{c.espd*=1.2;c.dmg+=.3;c.area+=.15},debt:()=>{c.healM*=.4;c.crit+=.2;c.critD+=.5},mad:()=>{c.rage*=3;c.xp*=1.5;c.dmg+=.2},gcan:()=>{c.arm-=5;c.dmg+=.5}})[o.id]();fxReq={big:0,old:p.tier,label:'저주 · '+CURSE[o.id][0],col:'#b04dff'}}
   else if(o.kind==='w'){const w=wOf(o.id);if(w)w.lv++;else addWeapon(o.id)}
   else{G.pas[o.id]=pl(o.id)+1;if(o.id==='lunch'){P().maxhp+=20;heal(20)}if(o.id==='memo'){P().maxhp+=6;heal(6)}}}
