@@ -41,6 +41,7 @@ button:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
 #adminBtn{display:none!important}
 #drawer{position:fixed;inset:0;z-index:33;background:rgba(8,7,12,.55)}#drawer .drw{position:absolute;left:0;top:0;bottom:0;width:min(300px,82vw);background:var(--panel);border-right:2px solid var(--line);padding:18px 14px;display:flex;flex-direction:column;gap:8px;animation:drwIn .22s ease-out;overflow-y:auto}@keyframes drwIn{from{translate:-100% 0}}
 #drawer .drw h2{margin:0 0 8px;font-size:26px}#drawer .drw button{position:relative!important;top:auto!important;right:auto!important;left:auto!important;width:100%;text-align:left;min-height:48px;font-size:16px;padding:6px 16px;display:flex;align-items:center;gap:10px}#drawer .drw button i{font-style:normal;width:22px;text-align:center}#drawer .drw .sp{flex:1}#drawer .drw small{color:var(--mut);font-size:12px}
+#mail .panel{width:min(520px,100%)}#mailList{display:flex;flex-direction:column;gap:8px;max-height:58vh;overflow-y:auto;text-align:left;margin-top:10px}.mRow{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#131119}.mIc{font-size:26px;flex:none}.mBx{flex:1;min-width:0}.mBx b{display:block;font:400 16px 'Black Han Sans',sans-serif}.mBx p{margin:2px 0;font-size:13px;color:#d8d4e8;line-height:1.45;word-break:break-all}.mBx small{font-size:11px;color:var(--mut)}.mRow button{min-height:36px;padding:4px 14px;flex:none}
 #ttlEq{display:inline-flex;align-items:center;gap:6px;margin:0 0 8px;font-size:13px;color:var(--mut)}#ttlEq b{color:var(--sun);font:400 15px 'Black Han Sans',sans-serif;padding:2px 10px;border:1px solid rgba(255,210,63,.45);border-radius:999px;background:rgba(255,210,63,.08)}
 
 .tn{font:400 17px 'Black Han Sans',sans-serif}.tn.g0{color:#e6e3f0}.tn.g1{color:#7cc0ff;text-shadow:0 0 10px rgba(61,139,255,.6)}.tn.g2{color:#d6a8ff;text-shadow:0 0 12px rgba(168,92,255,.7)}
@@ -175,6 +176,7 @@ h2{font:400 32px/1.1 "Black Han Sans",sans-serif;margin:0 0 14px;color:#fff}
 <div id="drawer" hidden><div class="drw">
   <h2>메뉴</h2>
   <button id="newsBtn" type="button"><i>📢</i><span class="sp">공지사항</span></button>
+  <button id="mailBtn" type="button"><i>📮</i><span class="sp">메일함</span><small id="mailCnt"></small></button>
   <button id="ttlBtn" type="button"><i>🏅</i><span class="sp">칭호</span><small id="ttlCnt"></small></button>
   <button id="nickBtn" type="button" hidden><i>✏</i><span class="sp">닉네임 변경</span></button>
   <button id="howBtn" type="button"><i>📖</i><span class="sp">게임 방법</span></button>
@@ -207,11 +209,18 @@ h2{font:400 32px/1.1 "Black Han Sans",sans-serif;margin:0 0 14px;color:#fff}
   <div class="row"><button id="banOut" type="button">로그아웃</button></div>
  </div>
 </div>
+<div id="mail" class="ov" hidden style="z-index:32">
+ <div class="panel">
+  <h2>메일함</h2>
+  <div id="mailList"></div>
+  <div class="row" style="margin-top:14px"><button id="mailAll" type="button" hidden>모두 받기</button><button id="mailClose" class="big" type="button">닫기</button></div>
+ </div>
+</div>
 <div id="news" class="ov" hidden style="z-index:32">
  <div class="panel">
   <h2>공지사항</h2>
   <p class="ver">12월 3일 패치</p>
-  <h3>12월 3일 추가</h3><ul><li>수호자가 위로 이동할 때 뒷모습 대신 앞모습 유지</li><li>…로딩 화면을 잘 지켜보세요</li></ul>
+  <h3>12월 3일 추가</h3><ul><li>수호자가 위로 이동할 때 뒷모습 대신 앞모습 유지</li><li>메뉴(☰)에 <b>메일함</b> 추가 · 관리자 선물을 직접 골라서 받기</li><li>…로딩 화면을 잘 지켜보세요</li></ul>
   <h3>밸런스</h3><ul><li>일반 몹 체력 약 8%, 공격력 약 7% 상승 · 스폰 조금 증가</li><li>15분 이후 성장 완화를 살짝 줄여서 다시 조금 어렵게</li><li>일반 보스(가위·압정·스테이플러) 체력 약 28% 증가</li><li>백지의 군주 체력 약 11%·공격력 약 10% 감소</li><li>무(無)의 마왕 체력 15%·공격력 약 11% 감소</li></ul>
   <h3>기타</h3><ul><li>닉네임 변경은 <b>한 달에 한 번</b>만 가능</li><li>관리자 선물 전용 <b>특별 칭호 11종</b> 추가</li></ul>
   <p class="ver" style="margin-top:14px">12월 2일 패치</p>
@@ -647,9 +656,9 @@ const SAVE0=()=>({best:{t:0,k:0},unl:{},king:0,exec:0,games:0,shd:0});
 let SAVE=SAVE0();try{localStorage.removeItem('ds-save');localStorage.removeItem('ds-best')}catch(e){}
 const ME={nick:'',ban:null,nickAt:0};let meT=0;
 const banOn=()=>!!(ME.ban&&(!ME.ban.until||ME.ban.until>Date.now()));
-const ACH0=()=>({st:{games:0,kills:0,boss:0,gold:0,jack:0,coopW:0,maxT:0,maxK:0,maxLv:0,evo4:0,curse3:0},clr:{},ttl:{},eq:''});
+const ACH0=()=>({st:{games:0,kills:0,boss:0,gold:0,jack:0,coopW:0,maxT:0,maxK:0,maxLv:0,evo4:0,curse3:0},clr:{},ttl:{},eq:'',got:[]});
 let ACH=ACH0();try{const a=JSON.parse(localStorage.getItem('ds-ach')||'null');if(a)ACH=mergeAch(ACH0(),a)}catch(e){}
-function mergeAch(a,b){b=b||{};const r=ACH0();for(const k in r.st)r.st[k]=Math.max(+((a.st||{})[k])||0,+((b.st||{})[k])||0);for(const o of [a.clr||{},b.clr||{}])for(const k in o)r.clr[k]=Math.max(r.clr[k]||0,Math.min(2,+o[k]||0));for(const o of [a.ttl||{},b.ttl||{}])for(const k in o)if(o[k])r.ttl[k]=1;r.eq=b.eq||a.eq||'';return r}
+function mergeAch(a,b){b=b||{};const r=ACH0();for(const k in r.st)r.st[k]=Math.max(+((a.st||{})[k])||0,+((b.st||{})[k])||0);for(const o of [a.clr||{},b.clr||{}])for(const k in o)r.clr[k]=Math.max(r.clr[k]||0,Math.min(2,+o[k]||0));for(const o of [a.ttl||{},b.ttl||{}])for(const k in o)if(o[k])r.ttl[k]=1;r.eq=b.eq||a.eq||'';r.got=[...new Set([...(a.got||[]),...(b.got||[])])].slice(-300);return r}
 function mergeSave(a,b){b=b||{};{const q=b.best;if(q&&(!(+q.t>=0&&+q.t<=3000)||!(+q.k>=0&&+q.k<=q.t*60+1000)))b.best={t:0,k:0};if(b.unl&&b.unl.cut&&!(b.exec>0))b.unl=Object.assign({},b.unl,{cut:0});if(b.unl&&b.unl.shade&&!(b.shd>0))b.unl=Object.assign({},b.unl,{shade:0})}const bb=b.best||{t:0,k:0},ab=a.best||{t:0,k:0};return {best:(bb.t>ab.t||(bb.t===ab.t&&bb.k>ab.k))?{t:+bb.t||0,k:+bb.k||0}:ab,unl:Object.assign({},a.unl,b.unl),king:Math.max(a.king||0,b.king||0),exec:Math.max(a.exec||0,b.exec||0),games:Math.max(a.games||0,b.games||0),shd:Math.max(a.shd||0,b.shd||0)}}
 function persist(){
   if(FB.user&&FB.db)FB.db.collection('users').doc(FB.user.uid).set({best:SAVE.best,unl:SAVE.unl,king:SAVE.king,exec:SAVE.exec,games:SAVE.games,shd:SAVE.shd||0,name:FB.user.displayName||'',at:Date.now()},{merge:true}).catch(()=>{})}
@@ -2461,6 +2470,13 @@ function draw(){
   if(p.tr){ctx.save();ctx.globalCompositeOperation='lighter';for(const t of p.tr){ctx.globalAlpha=t.l*1.4;drawHero(ctx,t.x,t.y,p,p.kind==='cut'?1.3:1.15,t.f,p.kind,p.col,true)}ctx.restore();ctx.globalAlpha=1}
   if(p.ss.slow>0){ctx.save();ctx.strokeStyle='rgba(120,170,255,.8)';ctx.lineWidth=2;for(let i=0;i<2;i++){ctx.beginPath();ctx.ellipse(p.x,p.y+20,18+i*6,5+i*2,0,G.t*5+i,G.t*5+i+4);ctx.stroke()}ctx.restore()}
   if(p.kind==='cut'){p.gh=p.gh||[];if(p.moving&&(!p.ghT||G.t-p.ghT>.06)){p.ghT=G.t;p.gh.push({x:p.x,y:p.y,t:G.t,f:p.fx<0?-1:1});if(p.gh.length>5)p.gh.shift()}ctx.save();ctx.globalCompositeOperation='lighter';for(const q of p.gh){const a=.32-(G.t-q.t)*1.1;if(a>0){ctx.globalAlpha=a;drawHero(ctx,q.x,q.y,{moving:false,anim:0,tier:p.tier},1.3,q.f,'cut',p.tier>1?'#ffd23f':'#3fa8ff',true)}}ctx.restore();ctx.globalAlpha=1}
+  if(p.kind==='shade'){p.gh=p.gh||[];if(p.moving&&(!p.ghT||G.t-p.ghT>.06)){p.ghT=G.t;p.gh.push({x:p.x,y:p.y,t:G.t,f:p.fx<0?-1:1});if(p.gh.length>6)p.gh.shift()}
+    const tr=p.tier||0,T0=G.t;ctx.save();
+    ctx.drawImage(glowDot('rgba(255,20,40,'+(.16+tr*.07+.04*Math.sin(T0*3))+')',46+tr*10),p.x-92-tr*20,p.y-104-tr*20);
+    for(let i=0;i<7+tr*3;i++){const ph=(T0*.55+i*.137)%1,ang=i*2.39,rx=Math.cos(ang)*(14+ph*10),wx=p.x+rx+Math.sin(T0*2+i)*4,wy=p.y+14-ph*(52+tr*10);ctx.globalAlpha=(1-ph)*.55;ctx.fillStyle='#07040a';ctx.beginPath();ctx.arc(wx,wy,7-ph*4+tr,0,TAU);ctx.fill()}
+    ctx.globalCompositeOperation='lighter';for(const q of p.gh){const a=.3-(T0-q.t)*1;if(a>0){ctx.globalAlpha=a;drawHero(ctx,q.x,q.y,{moving:false,anim:0,tier:p.tier},1.15,q.f,'shade','#ff1a2a',true)}}
+    for(let i=0;i<6+tr*4;i++){const ph=(T0*.8+i*.173)%1,wx=p.x+Math.sin(i*4.1+T0*1.3)*(16+tr*5),wy=p.y+16-ph*(60+tr*12);ctx.globalAlpha=(1-ph)*.9;ctx.fillStyle=i%3?'#ff2e4d':'#ff8a6a';ctx.fillRect(wx,wy,2,2)}
+    ctx.restore();ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over'}
   if(p.kind==='shade'&&p.tier>=1){const f0=p.fx<0?-1:1;for(const sd of [-1,1])drawShadeClone(ctx,p.x+sd*38,p.y-4+Math.sin(G.t*2+sd)*2,1.15,f0,p.tier>1,.85,p)}
   if(p.hid){ctx.save();ctx.fillStyle='rgba(0,0,0,.6)';ctx.beginPath();ctx.ellipse(p.x,p.y+22,30,9,0,0,TAU);ctx.fill();ctx.strokeStyle='rgba(255,46,77,'+(.5+.3*Math.sin(G.t*8))+')';ctx.lineWidth=2;ctx.stroke();ctx.restore()}
   if(!(p.ifr>0&&Math.floor(G.t*20)%2)){if(p.hid){ctx.save();ctx.globalAlpha=.38}drawHero(ctx,p.x,p.y+(p.hid?6:0),p,p.kind==='cut'?1.3:1.15,p.fx<0?-1:1,p.kind,p.col);if(p.hid)ctx.restore()}
@@ -2689,7 +2705,7 @@ function recRun(win,coop,o){try{if(!G)return;if(isAdmin()&&(G.admU||ADM.god||ADM
   const cl=win&&ex?2:(win||G.kingDown)?1:0;if(cl)ACH.clr[kind]=Math.max(ACH.clr[kind]||0,cl);if(coop&&win)st.coopW++;
   ttlCheck(false);achSave();updTtlUI();buildChars()}catch(e){}}
 function updTtlUI(){const n=Object.keys(ACH.ttl).length;$('ttlCnt').textContent=n+'/'+TTL.filter(ttlVis).length;const w=$('ttlEqW');w.replaceChildren();if(ACH.eq&&ACH.ttl[ACH.eq]){const d=document.createElement('div');d.id='ttlEq';d.append('칭호 ');const b=document.createElement('b');b.className='tn g'+tgOf(ACH.eq);b.textContent=ttlName(ACH.eq);d.append(b);w.append(d)}
-  let nwT=false;try{nwT=localStorage.getItem('ds-ttlNew')==='1'}catch(e){}$('ttlBtn').classList.toggle('nw',nwT);$('menuBtn').classList.toggle('nw',nwT||$('newsBtn').classList.contains('nw'))}
+  let nwT=false;try{nwT=localStorage.getItem('ds-ttlNew')==='1'}catch(e){}$('ttlBtn').classList.toggle('nw',nwT);$('menuBtn').classList.toggle('nw',nwT||$('newsBtn').classList.contains('nw')||$('mailBtn').classList.contains('nw'))}
 function buildTtl(){const L=$('ttlList');L.replaceChildren();const n=Object.keys(ACH.ttl).length;$('ttlSum').textContent='획득 '+n+' / '+TTL.filter(ttlVis).length;
   {const lg=document.createElement('div');lg.className='tlegend';TGN.forEach((n,i)=>{if(i===5&&!TTL.some(t=>tgOf(t[0])===5&&ttlVis(t)))return;const sp=document.createElement('span');sp.className='tg g'+i;sp.textContent=n+' '+TTL.filter(t=>tgOf(t[0])===i&&ACH.ttl[t[0]]).length+'/'+TTL.filter(t=>tgOf(t[0])===i&&ttlVis(t)).length;lg.append(sp)});L.append(lg)}
   for(const [hd,arr] of [['시크릿',TTL.filter(t=>t[6]&&ttlVis(t))],['도전 칭호',TTL.filter(t=>!t[4]&&!t[5]&&!t[6]).sort((a,b)=>tgOf(a[0])-tgOf(b[0]))],['캐릭터 클리어 칭호',TTL.filter(t=>t[4]&&!t[6])],['특별 칭호 · 관리자에게만 받을 수 있어요',TTL.filter(t=>t[5])]]){if(!arr.length)continue;const h=document.createElement('h3');h.textContent=hd;L.append(h);const g=document.createElement('div');g.className='tgrid';
@@ -2702,13 +2718,27 @@ function buildTtl(){const L=$('ttlList');L.replaceChildren();const n=Object.keys
 function openTtl(){try{localStorage.removeItem('ds-ttlNew')}catch(e){}buildTtl();$('ttl').hidden=false;updTtlUI()}
 $('menuBtn').onclick=()=>{$('adminBtnD').hidden=!isAdmin();$('nickBtn').hidden=!FB.user;updTtlUI();$('drawer').hidden=false};
 $('drawer').onclick=e=>{if(e.target.id==='drawer')$('drawer').hidden=true};$('drwClose').onclick=()=>{$('drawer').hidden=true};
-for(const id of ['newsBtn','ttlBtn','howBtn','dexBtnD','adminBtnD','nickBtn'])$(id).addEventListener('click',()=>{$('drawer').hidden=true});
-setTimeout(updTtlUI,0);$('ttlBtn').onclick=openTtl;$('ttlClose').onclick=()=>{$('ttl').hidden=true;updTtlUI()};$('adminBtnD').onclick=()=>openAdm();
+for(const id of ['newsBtn','mailBtn','ttlBtn','howBtn','dexBtnD','adminBtnD','nickBtn'])$(id).addEventListener('click',()=>{$('drawer').hidden=true});
+setTimeout(updTtlUI,0);$('ttlBtn').onclick=openTtl;$('mailBtn').onclick=()=>{buildMail();$('mail').hidden=false};$('mailClose').onclick=()=>{$('mail').hidden=true};$('mailAll').onclick=()=>{const arr=(ME.mail||[]).filter(q=>!ACH.got.includes(q.at));arr.forEach(q=>claimMail(q,true));toast('🎁 '+arr.length+'개 모두 받았어요',true);mailDone()};$('ttlClose').onclick=()=>{$('ttl').hidden=true;updTtlUI()};$('adminBtnD').onclick=()=>openAdm();
 /* ---------- nickname / ban / gifts / user admin ---------- */
 function showBan(){const b=ME.ban;$('banTx').textContent='사유: '+(b.reason||'없음')+' · '+(b.until?new Date(b.until).toLocaleString('ko-KR')+' 까지':'영구 정지');$('banned').hidden=false}
 function meApply(D){D=D||{};ME.ban=D.ban||null;if(banOn())showBan();else $('banned').hidden=true;
-  const gs=Array.isArray(D.gift)?D.gift:[];if(gs.length){let ch=false;gs.forEach((q,i)=>{let tt='';if(q.k==='ttl'&&q.v){ACH.ttl[q.v]=1;tt='칭호 「'+ttlName(q.v)+'」';ch=true}else if(q.k==='cut'){SAVE.unl.cut=1;SAVE.exec=Math.max(SAVE.exec||0,1);tt='수호자 해금';persist();buildChars()}else tt='메시지';setTimeout(()=>toast('🎁 관리자 선물 · '+tt+(q.m?' · '+q.m:''),true),1200+i*1500)});if(ch){achSave();updTtlUI()}
-    FB.db.collection('users').doc(FB.user.uid).update({gift:firebase.firestore.FieldValue.delete()}).catch(()=>{})}}
+  const gs=Array.isArray(D.gift)?D.gift:[];const prev=ME.mail?ME.mail.filter(q=>!ACH.got.includes(q.at)).length:0;ME.mail=gs;const nw=gs.filter(q=>!ACH.got.includes(q.at)).length;
+  if(nw>prev)setTimeout(()=>toast('📮 새 메일이 '+(nw-prev)+'통 도착했어요 · 메뉴(☰) → 메일함',true),1200);
+  if(gs.length&&!nw)FB.db.collection('users').doc(FB.user.uid).update({gift:firebase.firestore.FieldValue.delete()}).catch(()=>{});
+  updMail()}
+const mailTxt=q=>q.k==='ttl'&&q.v?'칭호 「'+ttlName(q.v)+'」':q.k==='cut'?'수호자 해금':'관리자 메시지';
+function claimMail(q,quiet){if(ACH.got.includes(q.at))return;if(q.k==='ttl'&&q.v)ACH.ttl[q.v]=1;else if(q.k==='cut'){SAVE.unl.cut=1;SAVE.exec=Math.max(SAVE.exec||0,1);persist();buildChars()}
+  ACH.got.push(q.at);if(!quiet)toast('🎁 받았어요 · '+mailTxt(q),true)}
+function mailDone(){achSave();updTtlUI();const left=(ME.mail||[]).filter(q=>!ACH.got.includes(q.at)).length;if(ME.mail&&ME.mail.length&&!left&&FB.user)FB.db.collection('users').doc(FB.user.uid).update({gift:firebase.firestore.FieldValue.delete()}).then(()=>{ME.mail=[]}).catch(()=>{});updMail()}
+function updMail(){const n=(ME.mail||[]).filter(q=>!ACH.got.includes(q.at)).length;const c=$('mailCnt');if(c)c.textContent=n?n+'통':'';$('mailBtn').classList.toggle('nw',n>0);if(!$('mail').hidden)buildMail();try{updTtlUI()}catch(e){}}
+function buildMail(){const L=$('mailList');L.replaceChildren();const arr=(ME.mail||[]).filter(q=>!ACH.got.includes(q.at)).sort((x,y)=>y.at-x.at);
+  $('mailAll').hidden=arr.length<2;
+  if(!FB.user){const p=document.createElement('p');p.className='hint';p.textContent='로그인하면 관리자 선물을 메일로 받을 수 있어요';L.append(p);return}
+  if(!arr.length){const p=document.createElement('p');p.className='hint';p.style.padding='26px 0';p.textContent='받을 메일이 없어요';L.append(p);return}
+  for(const q of arr){const r=document.createElement('div');r.className='mRow';const ic=document.createElement('span');ic.className='mIc';ic.textContent=q.k==='ttl'?'🏅':q.k==='cut'?'🗝':'✉';
+    const bx=document.createElement('div');bx.className='mBx';const t=document.createElement('b');t.textContent=mailTxt(q);if(q.k==='ttl'&&q.v)t.className='tn g'+tgOf(q.v);const m=document.createElement('p');m.textContent=q.m||(q.k==='msg'?'(내용 없음)':'관리자가 보낸 선물이에요');const d=document.createElement('small');d.textContent='보낸 사람 · 관리자 · '+new Date(q.at).toLocaleDateString('ko-KR');bx.append(t,m,d);
+    const bt=document.createElement('button');bt.type='button';bt.textContent=q.k==='msg'?'확인':'받기';bt.onclick=()=>{claimMail(q);mailDone()};r.append(ic,bx,bt);L.append(r)}}
 async function meTick(){clearTimeout(meT);if(!FB.user||!FB.db)return;try{const u=FB.user,ref=FB.db.collection('users').doc(u.uid);if(!document.hidden){const d=await ref.get();if(d.exists){ME.nick=d.data().nick||ME.nick;meApply(d.data())}await ref.set({seen:Date.now(),name:u.displayName||''},{merge:true})}}catch(e){}meT=setTimeout(meTick,90000)}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&FB.user)meTick()});
 const NICK_RE=/^[가-힣a-zA-Z0-9_]{2,10}$/;
@@ -2741,11 +2771,11 @@ function drawUsers(){const q=$('uQ').value.trim().toLowerCase(),onl=$('uOn').che
     b2.onclick=()=>{act.replaceChildren();act.hidden=false;const ks=document.createElement('select');const o0=document.createElement('option');o0.value='msg';o0.textContent='메시지만';ks.append(o0);const o1=document.createElement('option');o1.value='cut';o1.textContent='수호자 해금';ks.append(o1);
       for(const t of TTL){const o=document.createElement('option');o.value='ttl:'+t[0];o.textContent='칭호 · ['+TGN[tgOf(t[0])]+'] '+t[1];ks.append(o)}ks.value='ttl:gm';
       const ms=document.createElement('input');ms.placeholder='메시지 (선택)';const ok=document.createElement('button');ok.type='button';ok.textContent='보내기';const cn=document.createElement('button');cn.type='button';cn.textContent='취소';cn.onclick=()=>{act.hidden=true};
-      ok.onclick=async()=>{const kv=ks.value,gi={k:kv.indexOf('ttl:')===0?'ttl':kv,v:kv.indexOf('ttl:')===0?kv.slice(4):'',m:ms.value.trim(),at:Date.now()};try{await ref.set({gift:firebase.firestore.FieldValue.arrayUnion(gi)},{merge:true});admMsg('선물 보냄: '+(u.nick||u.name)+' · '+ks.selectedOptions[0].textContent+' (다음 접속 때 받아요)');act.hidden=true}catch(e){admMsg('실패: '+((e&&e.code)||e)+' (보안 규칙 확인 필요)')}};act.append(ks,ms,ok,cn)};
+      ok.onclick=async()=>{const kv=ks.value,gi={k:kv.indexOf('ttl:')===0?'ttl':kv,v:kv.indexOf('ttl:')===0?kv.slice(4):'',m:ms.value.trim(),at:Date.now()};try{await ref.set({gift:firebase.firestore.FieldValue.arrayUnion(gi)},{merge:true});admMsg('선물 보냄: '+(u.nick||u.name)+' · '+ks.selectedOptions[0].textContent+' (상대 메일함으로 전송)');act.hidden=true}catch(e){admMsg('실패: '+((e&&e.code)||e)+' (보안 규칙 확인 필요)')}};act.append(ks,ms,ok,cn)};
     L.append(r)}}
 $('uRef').onclick=loadUsers;$('uQ').oninput=drawUsers;$('uOn').onchange=drawUsers;
 document.querySelector('.aTabs [data-t=users]').addEventListener('click',()=>{if(!UL.length)loadUsers()});
-const openDex=()=>{buildDex();$('dex').hidden=false;$('dexClose').focus()};$('dexBtn').onclick=openDex;$('howBtn').onclick=()=>{$('how').hidden=false};{const NV='1203b';let seen='';try{seen=localStorage.getItem('nsV')||''}catch(e){}const nb=$('newsBtn');if(seen!==NV){nb.classList.add('nw');$('news').hidden=false}nb.onclick=()=>{$('news').hidden=false};$('newsClose').onclick=()=>{$('news').hidden=true;nb.classList.remove('nw');setTimeout(updTtlUI,0);try{localStorage.setItem('nsV',NV)}catch(e){}}}$('howClose').onclick=()=>{$('how').hidden=true};$('dexBtn2').onclick=openDex;$('dexBtn3').onclick=openDex;$('dexBtnD').onclick=openDex;$('rrBtn').onclick=()=>{if(G&&G.guest)nSend(NET.conn,{t:'rr'});else reroll()};$('dexClose').onclick=()=>{$('dex').hidden=true};
+const openDex=()=>{buildDex();$('dex').hidden=false;$('dexClose').focus()};$('dexBtn').onclick=openDex;$('howBtn').onclick=()=>{$('how').hidden=false};{const NV='1203c';let seen='';try{seen=localStorage.getItem('nsV')||''}catch(e){}const nb=$('newsBtn');if(seen!==NV){nb.classList.add('nw');$('news').hidden=false}nb.onclick=()=>{$('news').hidden=false};$('newsClose').onclick=()=>{$('news').hidden=true;nb.classList.remove('nw');setTimeout(updTtlUI,0);try{localStorage.setItem('nsV',NV)}catch(e){}}}$('howClose').onclick=()=>{$('how').hidden=true};$('dexBtn2').onclick=openDex;$('dexBtn3').onclick=openDex;$('dexBtnD').onclick=openDex;$('rrBtn').onclick=()=>{if(G&&G.guest)nSend(NET.conn,{t:'rr'});else reroll()};$('dexClose').onclick=()=>{$('dex').hidden=true};
 $('again').onclick=()=>{if(NET.on){if(NET.host)netStart()}else newGame()};$('toMenu').onclick=()=>{netClose();showMenu()};
 $('netBtn').onclick=()=>{try{$('netName').value=ME.nick||localStorage.getItem('ds-name')||''}catch(e){}$('net').hidden=false;$('netRoom').hidden=!NET.on;netMsg(NET.on?'':'방을 만들거나 친구 방 코드로 참가해줘')};$('netClose').onclick=()=>{if(!G)netClose();$('net').hidden=true};$('toRoom').onclick=()=>{$('net').hidden=false;$('netRoom').hidden=false;netLobbyUI();netMsg(NET.host?'캐릭터 바꾸고 시작 누르면 다시 시작해요':'캐릭터 바꾸고 방장이 시작하길 기다려줘')};$('netHostBtn').onclick=netHost;$('netJoinBtn').onclick=netJoin;$('netGo').onclick=netStart;$('netCode').onkeydown=e=>{if(e.key==='Enter')netJoin()};
 $('resume').onclick=()=>pause(false);$('quit').onclick=()=>{netClose();showMenu()};$('pauseBtn').onclick=()=>pause(true);
