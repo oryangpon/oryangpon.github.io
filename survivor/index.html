@@ -260,7 +260,7 @@ h2{font:400 32px/1.1 "Black Han Sans",sans-serif;margin:0 0 14px;color:#fff}
  <div class="panel">
   <h2>공지사항</h2>
   <p class="ver">12월 4일 업데이트</p>
-  <h3>신규</h3><ul><li><b>신캐릭터 · 컴싸</b> (잉크 상점 2,500): 답안지의 원숭이 왕. 여의봉 근접 3연타(반원 → 반원 → 내려찍기) · <b>E · Space · 우클릭 꾹 눌러 차징 점프</b> ①~⑤칸 마킹 후 커서 방향으로 도약, 여의봉을 꽂고 착지 충격파 (폰은 점프 버튼)</li><li><b>스킨 · 사이버</b> (잉크 상점 1,500, 컴싸 보유 시): 네온 외형 + 휘두르기·내려찍기·점프·착지 이펙트 전부 사이버 스타일 · 캐릭터 카드 오른쪽 아래 <b>🎨 스킨</b> 버튼에서 장착</li><li><b>잉크 상점</b>: 판마다 버틴 시간·처치·보스 처치로 잉크를 모아 체력·공격력·쿨다운 등 11가지 영구 강화 (로그인 필요)</li><li><b>오늘의 도전</b>: 매일 바뀌는 캐릭터 + 변형 규칙 2개로 모두가 같은 조건에서 도전 · 강화 미적용 · 하루 랭킹 · 5분 이상 버티면 첫 보너스 잉크</li><li>온라인 협동도 잉크를 얻고, 각자 산 강화가 적용돼요</li></ul>
+  <h3>신규</h3><ul><li><b>신캐릭터 · 컴싸</b> (잉크 상점 2,500): 답안지의 원숭이 왕. 여의봉 근접 3연타(반원 → 반원 → 내려찍기) · <b>E · Space · 우클릭 꾹 눌러 차징 점프</b> ①~⑤칸 마킹 후 커서 방향으로 도약, 여의봉을 꽂고 착지 충격파 (폰은 점프 버튼) · 차징이 높을수록 착지 넉백과 체력 회복(즉시 + 3초 지속)이 커져요</li><li><b>스킨 · 사이버</b> (잉크 상점 1,500, 컴싸 보유 시): 네온 외형 + 휘두르기·내려찍기·점프·착지 이펙트 전부 사이버 스타일 · 캐릭터 카드 오른쪽 아래 <b>🎨 스킨</b> 버튼에서 장착</li><li><b>잉크 상점</b>: 판마다 버틴 시간·처치·보스 처치로 잉크를 모아 체력·공격력·쿨다운 등 11가지 영구 강화 (로그인 필요)</li><li><b>오늘의 도전</b>: 매일 바뀌는 캐릭터 + 변형 규칙 2개로 모두가 같은 조건에서 도전 · 강화 미적용 · 하루 랭킹 · 5분 이상 버티면 첫 보너스 잉크</li><li>온라인 협동도 잉크를 얻고, 각자 산 강화가 적용돼요</li></ul>
   <p class="ver">12월 3일 대규모 밸런스 패치</p>
   <h3>무기 · 아이템</h3><ul><li>연필: 공격 속도 감소 · 샤프 난사 연사 느려짐</li><li>컴퍼스: 공격력·바늘 수·회전 속도 감소, 적 탄환은 <b>각성 후에만</b> 45% 확률로 차단</li><li>형광펜: 공격력 감소, 이제 <b>앞에서부터 N마리만 관통</b> (레벨업마다 관통 +1)</li><li>주사위: 공격력·폭발 범위 감소 · 대신 눈마다 고유 효과 (1 체력 회복 · 3 둔화 · 5 보호막 · 6 4초간 전체 공격력 +12%)</li><li>크레파스 · 포스트잇 상향 (포스트잇 캐릭터: 사역마 피해 +20%, 체력 +15)</li><li>지우개 장막 범위·공격력 상향</li><li>복사기: 관통 +1 추가 · 발사체 보너스 최대 +2</li><li>반창고: 초반 회복량 상향, 만렙 회복량 소폭 하향</li><li>한도 추가: 쿨다운 감소 최대 80% · 이동속도 최대 +60% · 관통 최대 8</li></ul>
   <h3>초월 · 잭팟</h3><ul><li>시간 정지 펜 2초 → 1초, 넘치는 체력 보호막 최대 25 (넘친 양의 절반만)</li><li>거울 파편·먹구름·낙서 폭발·치명적 낙서·광속 필기·거대화·흡혈·마무리 펜 하향</li><li>잭팟 확률 대폭 감소</li><li>레벨업이 한꺼번에 여러 번 오르면 한 화면에서 여러 장 고르기</li></ul>
@@ -615,7 +615,7 @@ const CHARS=[
   {id:'calc',n:'계산기',col:'#7cf29a',w:'calc',bonus:'쿨다운 -8% · 경험치 +10% · 치명타 +5%',apply:p=>{p.bCd=.08;p.bCrit=.05;if(G&&G.cm)G.cm.xp*=1.1}},
   {id:'stamp',n:'도장',col:'#ff3b3b',w:'stamp',bonus:'보스에게 공격력 +15% · 체력 +20 · 방어 +1',apply:p=>{p.bBoss=.15;p.maxhp+=20;p.hp+=20;p.bArm=1}},
   {id:'cut',n:'수호자',col:'#9fdcff',w:'cutter',lock:'cut',bonus:'치명타 +10% · 치명타 2.3배 · 이속 +10% · 체력 +20',apply:p=>{p.bCrit=.1;p.bCritD=.3;p.bSpd=.1;p.maxhp+=20;p.hp+=20}},
-  {id:'omr',n:'컴싸',col:'#22d6a8',w:'staff',lock:'omr',shop:2500,bonus:'근접 · E · Space · 우클릭 꾹 눌러 차징 점프(폰: 점프 버튼) · 착지 후 1.5초 공격 속도 +30% · 이동속도 +5% · 체력 -10',apply:p=>{p.bSpd=(p.bSpd||0)+.05;p.maxhp-=10;p.hp-=10}},
+  {id:'omr',n:'컴싸',col:'#22d6a8',w:'staff',lock:'omr',shop:2500,bonus:'근접 · E · Space · 우클릭 꾹 눌러 차징 점프(폰: 점프 버튼) · 착지 후 1.5초 공격 속도 +30% · 착지 시 차징 단계만큼 넉백·체력 회복(3초 지속) · 이동속도 +5% · 체력 -10',apply:p=>{p.bSpd=(p.bSpd||0)+.05;p.maxhp-=10;p.hp-=10}},
   {id:'mand',n:'만다라',col:'#ffcf4a',w:'geo',lock:'mand',secret:1,bonus:'작도 (원·삼각 + 사각 결계) · 공격력 +10% · 공격 범위 +15% · 쿨다운 -8% · 체력 +15',apply:p=>{p.bDmg=(p.bDmg||0)+.1;p.bArea=(p.bArea||0)+.15;p.bCd=(p.bCd||0)+.08;p.maxhp+=15;p.hp+=15}},
   {id:'shade',n:'음영',col:'#ff2e4d',w:'shadow',lock:'shade',secret:1,bonus:'그림자 숨기 (1초 멈추면 피해 -70%, 움직이면 폭발 베기) · 공격력 +18% · 이동속도 +6%',apply:p=>{p.bDmg=.18;p.bSpd=(p.bSpd||0)+.06}}
 ];
@@ -1420,7 +1420,8 @@ function omrSkill(dt,p){p.jcd=Math.max(0,(p.jcd||0)-dt);if(p.perchT>0){p.perchT-
     p.jmp={sx:p.x,sy:p.y,tx,ty,t:0,d:.3+lvl*.05,lvl,a};p.jch=0;p.perchT=0;sfx('beam');return true}
   return false}
 function omrLand(p,lvl){lvl=Math.max(1,Math.min(5,lvl|0));const A=st.area()*(p.relic?1.4:1),R=(58+lvl*18)*A,dmg=28+lvl*14,sk=p.skin==='neon'?1:0;G.src='omr_j';
-  near(p.x,p.y,R+30,e=>{if(e.dead)return;const dx=e.x-p.x,dy=e.y-p.y,d=Math.hypot(dx,dy)||1;if(d<R+e.r)hit(e,dmg,dx/d,dy/d,1.6)});
+  near(p.x,p.y,R+30,e=>{if(e.dead)return;const dx=e.x-p.x,dy=e.y-p.y,d=Math.hypot(dx,dy)||1;if(d<R+e.r)hit(e,dmg,dx/d,dy/d,1.2+lvl*.5)});
+  {const ih=p.maxhp*.01*lvl;heal(ih);p.rgT=3;p.rgR=p.maxhp*.006*lvl;G.texts.push({x:p.x+18,y:p.y-46,v:'+'+Math.round(ih+p.rgR*3),life:1,col:sk?'#25f4ff':'#7cf29a'})}
   (G.gfx||(G.gfx=[])).push({k:'land',x:p.x,y:p.y,R,sk,lvl,t:0,max:.7});G.shake=Math.max(G.shake,6+lvl*1.5);sfx('boom');p.jbT=G.t+1.5;p.perchT=.55;
   if(lvl>=5){(G.mk||(G.mk=[])).push({x:p.x,y:p.y,t:0,d:.22,r:R*1.35,dmg:dmg*.8,sk});G.texts.push({x:p.x,y:p.y-70,v:'만점!',life:1.1,col:sk?'#ff3df0':'#ffd23f'})}
   if(p.relic)for(let i=0;i<6;i++){const a=i/6*TAU;(G.mk||(G.mk=[])).push({x:p.x+Math.cos(a)*R*.8,y:p.y+Math.sin(a)*R*.8,t:-i*.05,d:.3,r:44*A,dmg:dmg*.7,sk})}}
@@ -1442,6 +1443,7 @@ function plMove(dt){const p=P(),loc=isLoc();let mx=0,my=0;
   if(Math.random()<dt*14&&G.parts.length<500){const k=p.kind;if(k==='pen')G.parts.push({x:p.x+(p.fx<0?-1:1)*rnd(-4,4),y:p.y-32,vx:rnd(-20,20),vy:rnd(-60,-20),life:.4,r:rnd(1,2.2),c:'#ffe27a'});else if(k==='era')G.parts.push({x:p.x+(p.fx<0?12:-12),y:p.y-14,vx:(p.fx<0?40:-40)+rnd(-10,10),vy:rnd(-30,-5),life:.45,r:rnd(1.5,3),c:'#ff7fab'});else{const a=rnd(0,TAU);G.parts.push({x:p.x+Math.cos(a)*19,y:p.y-18+Math.sin(a)*19,vx:Math.cos(a)*15,vy:Math.sin(a)*15,life:.4,r:rnd(1,2),c:'#7fe8ff'})}}
   if(p.moving&&Math.random()<dt*30&&G.parts.length<500)G.parts.push({x:p.x-p.fx*10+rnd(-4,4),y:p.y+10,vx:-p.fx*20,vy:-p.fy*20,life:.35,r:rnd(1.5,3),c:p.col});
   if(p.swing)p.swing=Math.max(0,p.swing-dt*3);
+  if(p.rgT>0){p.rgT-=dt;heal(p.rgR*dt);if(Math.random()<dt*16&&G.parts.length<500)G.parts.push({x:p.x+rnd(-12,12),y:p.y+rnd(-6,14),vx:rnd(-8,8),vy:rnd(-55,-30),life:.6,r:rnd(1.4,2.6),c:p.skin==='neon'?'#25f4ff':'#7cf29a'})}
   p.ifr=Math.max(0,p.ifr-dt);heal(([0,.4,.62,.78,.9,.98][pl('band')]+(P().bReg||0)+G.cm.reg)*dt);
   G.hurtF=Math.max(0,G.hurtF-dt);
 }
