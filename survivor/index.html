@@ -551,7 +551,7 @@ const WEAP={
   cutter:{n:'차원 베기',d:['가장 가까운 적 쪽 공간을 직사각형으로 잘라낸다','공격력 +5','범위 +12%, 잘린 공간 조각 1개가 파편으로 날아감','공격력 +7, 연사 +5%','파편 +1, 범위 +9%','공격력 +8, 파편 +1'],
     dmg:[24,29,29,36,36,44],rad:[170,170,190,190,208,220],frag:[0,0,1,1,2,3],cd:[.86,.84,.8,.76,.72,.68],
     evo:{n:'차원 절단',need:'refill',d:'절단 범위 2배. 잘린 공간이 파편 6개로 부서져 날아가고, 그 안의 적 탄도 같이 잘려 사라진다. 공격력 44'},evo2:{n:'공간 오려내기',d:'앞뒤 동시 차원 절단 + 2.8초마다 주변 원형 공간을 통째로 오려낸다(공격력 115, 적 탄 소멸)'}},
-  geo:{n:'작도',d:['원 → 삼각 → 사각 순서로 도형을 그려 공격한다 (원: 적 위치 폭발 · 삼각: 관통 광선 3줄 · 사각: 3초간 남는 결계, 안의 적 지속 피해·둔화)','공격력 +5','범위 +12%','삼각 광선 +2, 공격력 +5','범위 +8%, 연사 +6%','세 도형 위력 +20%'],
+  geo:{n:'작도',d:['원 → 삼각 → 사각 순서로 도형을 그려 공격한다 (원: 적 위치 폭발 · 삼각: 관통 광선 3줄 · 사각: 3초간 남는 결계, 안의 적 지속 피해·둔화 · 적 탄환 차단)','공격력 +5','범위 +12%','삼각 광선 +2, 공격력 +5','범위 +8%, 연사 +6%','세 도형 위력 +20%'],
     dmg:[28,34,34,40,40,48],rad:[88,88,98,98,106,114],ec:[3,3,3,5,5,5],cd:[.82,.8,.78,.74,.7,.66],
     evo:{n:'완전 작도',need:'glass',d:'원·삼각·사각을 한 번에 전부 그린다. 공격력 58, 범위 125'},evo2:{n:'천공 마방진',d:'세 도형 동시 + 2.5초마다 발밑에 거대 마방진(범위 270, 공격력 170)을 펼치고 적을 끌어당긴다'}},
   shadow:{n:'그림자 베기',d:['가장 가까운 적 쪽을 벤다. 2초 전 내가 있던 자리에 그림자가 남아 거기서 한 번 더 베고, 내게 슥 돌아오며 지나는 적을 벤다','공격력 +5','범위 +12%','잔상 +1, 공격력 +5','범위 +8%, 연사 +6%','잔상 +1, 공격력 +6'],
@@ -1412,7 +1412,7 @@ function update(dt){
       if(!z.cut&&z.t>=.3){z.cut=1;let t0=null,bd=1e9;near(z.x,z.y,z.R+60,e=>{if(e.dead)return;const d=Math.hypot(e.x-z.x,e.y-z.y);if(d<bd){bd=d;t0=e}});const a=t0?Math.atan2(t0.y-z.y,t0.x-z.x):Math.atan2(pp.y-z.y,pp.x-z.x);G.src='shadow';slashArc(z.x,z.y,a,z.R,z.arc,z.dmg,z.ev);G.sl[G.sl.length-1].sh=1;if(z.ev===2){slashArc(z.x,z.y,a+Math.PI,z.R*.8,z.arc,z.dmg*.6,2);G.sl[G.sl.length-1].sh=1}z.f=Math.cos(a)<0?-1:1;burst(z.x,z.y,'#ff2e4d',8,140)}
       if(z.t>=.62){const k=Math.min(1,(z.t-.62)/.32),e2=k*k*(3-2*k),nx=z.x+(pp.x-z.x)*e2,ny=z.y+(pp.y-z.y)*e2;z.tr.push([z.cx,z.cy]);if(z.tr.length>8)z.tr.shift();z.cx=nx;z.cy=ny;z.f=pp.x<z.x?-1:1;G.src='shadow';near(nx,ny,40,e=>{if(e.dead||z.hit.has(e))return;if(Math.hypot(e.x-nx,e.y-ny)<e.r+26){z.hit.add(e);hit(e,z.dmg*.5,0,0,.2)}})}}
     G.shg=G.shg.filter(z=>z.t<.96)}
-  if(G.bar){for(const z of G.bar){z.t+=dt;z.tk-=dt;if(z.tk<=0){z.tk=.4;G.src='geo';near(z.x,z.y,z.R+30,e=>{if(e.dead)return;const dx=e.x-z.x,dy=e.y-z.y;if(Math.max(Math.abs(dx),Math.abs(dy))<z.R*.72+e.r){hit(e,z.dmg,0,0,0);slowE(e,.45,.5)}})}}G.bar=G.bar.filter(z=>z.t<z.max)}
+  if(G.bar){for(const z of G.bar){z.t+=dt;{const h=z.R*.72;for(const b of G.eb)if(b.life>0&&Math.abs(b.x-z.x)<h&&Math.abs(b.y-z.y)<h){b.life=0;if(G.parts.length<480)burst(b.x,b.y,'#ffcf4a',5,120)}}z.tk-=dt;if(z.tk<=0){z.tk=.4;G.src='geo';near(z.x,z.y,z.R+30,e=>{if(e.dead)return;const dx=e.x-z.x,dy=e.y-z.y;if(Math.max(Math.abs(dx),Math.abs(dy))<z.R*.72+e.r){hit(e,z.dmg,0,0,0);slowE(e,.45,.5)}})}}G.bar=G.bar.filter(z=>z.t<z.max)}
   if(G.gfx){for(const z of G.gfx)z.t+=dt;G.gfx=G.gfx.filter(z=>z.t<z.max)}
   if(G.fz){for(const z of G.fz){z.t+=dt;if(z.t>=z.warn){if(!z.on){z.on=1;G.shake=Math.max(G.shake,3);if(G.parts.length<480)burst(z.x,z.y,z.col,10,160)}z.tk-=dt;if(z.tk<=0){z.tk=.45;hurtNear(z.x,z.y,z.r-6,z.dmg)}}}G.fz=G.fz.filter(z=>z.t<z.warn+z.life);if(G.arena&&G.arena.boss&&G.arena.boss.dead)G.fz=[]}
   if(G.endAt&&G.t>=G.endAt&&!G.arena){G.endAt=0;openEnding('normal')}
