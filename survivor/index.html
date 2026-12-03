@@ -551,9 +551,9 @@ const WEAP={
   cutter:{n:'차원 베기',d:['가장 가까운 적 쪽 공간을 직사각형으로 잘라낸다','공격력 +5','범위 +12%, 잘린 공간 조각 1개가 파편으로 날아감','공격력 +7, 연사 +5%','파편 +1, 범위 +9%','공격력 +8, 파편 +1'],
     dmg:[24,29,29,36,36,44],rad:[170,170,190,190,208,220],frag:[0,0,1,1,2,3],cd:[.86,.84,.8,.76,.72,.68],
     evo:{n:'차원 절단',need:'refill',d:'절단 범위 2배. 잘린 공간이 파편 6개로 부서져 날아가고, 그 안의 적 탄도 같이 잘려 사라진다. 공격력 44'},evo2:{n:'공간 오려내기',d:'앞뒤 동시 차원 절단 + 2.8초마다 주변 원형 공간을 통째로 오려낸다(공격력 115, 적 탄 소멸)'}},
-  geo:{n:'작도',d:['원 → 삼각 → 사각 순서로 도형을 그려 공격한다 (원: 적 위치 폭발 · 삼각: 관통 광선 3줄 · 사각: 3초간 남는 결계, 안의 적 지속 피해·둔화 · 적 탄환 차단)','공격력 +5','범위 +12%','삼각 광선 +2, 공격력 +5','범위 +8%, 연사 +6%','세 도형 위력 +20%'],
+  geo:{n:'작도',d:['원과 삼각을 번갈아 그려 공격하고, 2.5초마다 사각 결계를 깐다 (원: 적 위치 폭발 · 삼각: 관통 광선 3줄 · 사각: 3초간 남는 결계, 안의 적 지속 피해·둔화 · 적 탄환 차단 · 쿨다운 고정)','공격력 +5','범위 +12%','삼각 광선 +2, 공격력 +5','범위 +8%, 연사 +6%','세 도형 위력 +20%'],
     dmg:[28,34,34,40,40,48],rad:[88,88,98,98,106,114],ec:[3,3,3,5,5,5],cd:[.82,.8,.78,.74,.7,.66],
-    evo:{n:'완전 작도',need:'glass',d:'원·삼각·사각을 한 번에 전부 그린다. 공격력 58, 범위 125'},evo2:{n:'천공 마방진',d:'세 도형 동시 + 2.5초마다 발밑에 거대 마방진(범위 270, 공격력 170)을 펼치고 적을 끌어당긴다'}},
+    evo:{n:'완전 작도',need:'glass',d:'원·삼각을 한 번에 그리고 사각 결계는 4초 유지. 공격력 58, 범위 125'},evo2:{n:'천공 마방진',d:'원·삼각 동시 + 2.5초마다 발밑에 거대 마방진(범위 270, 공격력 170)을 펼치고 적을 끌어당긴다'}},
   shadow:{n:'그림자 베기',d:['가장 가까운 적 쪽을 벤다. 2초 전 내가 있던 자리에 그림자가 남아 거기서 한 번 더 베고, 내게 슥 돌아오며 지나는 적을 벤다','공격력 +5','범위 +12%','잔상 +1, 공격력 +5','범위 +8%, 연사 +6%','잔상 +1, 공격력 +6'],
     dmg:[20,25,25,30,30,36],rad:[115,115,130,130,140,148],ec:[1,1,1,2,2,3],cd:[.95,.92,.9,.86,.8,.76],
     evo:{n:'그림자 분신',need:'board',d:'그림자 분신 2개가 양옆에서 같이 벤다(위력 45%). 잔상 3, 공격력 44, 범위 170'},evo2:{n:'뒤돌아본 자의 심판',d:'앞뒤 동시 베기 + 분신 2개, 공격력 56, 범위 190. 체력 15% 이하 일반 몹은 베는 순간 처형'}}
@@ -575,7 +575,7 @@ const CHARS=[
   {id:'calc',n:'계산기',col:'#7cf29a',w:'calc',bonus:'쿨다운 -8% · 경험치 +10% · 치명타 +5%',apply:p=>{p.bCd=.08;p.bCrit=.05;if(G&&G.cm)G.cm.xp*=1.1}},
   {id:'stamp',n:'도장',col:'#ff3b3b',w:'stamp',bonus:'보스에게 공격력 +15% · 체력 +20 · 방어 +1',apply:p=>{p.bBoss=.15;p.maxhp+=20;p.hp+=20;p.bArm=1}},
   {id:'cut',n:'수호자',col:'#9fdcff',w:'cutter',lock:'cut',bonus:'치명타 +10% · 치명타 2.3배 · 이속 +10% · 체력 +20',apply:p=>{p.bCrit=.1;p.bCritD=.3;p.bSpd=.1;p.maxhp+=20;p.hp+=20}},
-  {id:'mand',n:'만다라',col:'#ffcf4a',w:'geo',lock:'mand',secret:1,bonus:'작도 순환 (원·삼각·사각) · 공격력 +10% · 공격 범위 +15% · 쿨다운 -8% · 체력 +15',apply:p=>{p.bDmg=(p.bDmg||0)+.1;p.bArea=(p.bArea||0)+.15;p.bCd=(p.bCd||0)+.08;p.maxhp+=15;p.hp+=15}},
+  {id:'mand',n:'만다라',col:'#ffcf4a',w:'geo',lock:'mand',secret:1,bonus:'작도 (원·삼각 + 사각 결계) · 공격력 +10% · 공격 범위 +15% · 쿨다운 -8% · 체력 +15',apply:p=>{p.bDmg=(p.bDmg||0)+.1;p.bArea=(p.bArea||0)+.15;p.bCd=(p.bCd||0)+.08;p.maxhp+=15;p.hp+=15}},
   {id:'shade',n:'음영',col:'#ff2e4d',w:'shadow',lock:'shade',secret:1,bonus:'그림자 숨기 (1초 멈추면 피해 -70%, 움직이면 폭발 베기) · 공격력 +18% · 이동속도 +6%',apply:p=>{p.bDmg=.18;p.bSpd=(p.bSpd||0)+.06}}
 ];
 /* ---------- masked hero / hidden boss art (Path2D) ---------- */
@@ -1091,13 +1091,13 @@ function fire(w,dt){
   if(E===2&&w.id==='pencil'){w.t2=(w.t2??.8)-dt;if(w.t2<=0){w.t2=1.6*cdm;const ts=nearest(1,700),a=ts[0]?Math.atan2(ts[0].y-p.y,ts[0].x-p.x):Math.atan2(p.fy,p.fx);p.swing=.6;G.proj.push({k:'slash',x:p.x,y:p.y,vx:Math.cos(a)*520,vy:Math.sin(a)*520,a,r:26*A,dmg:70,life:.9,hit:new Set()});sfx('beam')}}
   if(E===2&&w.id==='geo'){w.t2=(w.t2??1.5)-dt;if(w.t2<=0){w.t2=2.5*cdm;const R2=270*A;near(p.x,p.y,R2+30,e=>{if(e.boss||e.dead)return;const dx=p.x-e.x,dy=p.y-e.y,d=Math.hypot(dx,dy)||1;if(d<R2){e.x+=dx/d*Math.min(60,d*.3);e.y+=dy/d*Math.min(60,d*.3)}});slashArc(p.x,p.y,0,R2,TAU,170,2);(G.gfx||(G.gfx=[])).push({k:'big',x:p.x,y:p.y-10,R:R2,a:G.t,t:0,max:.8});G.shake=Math.max(G.shake,5);sfx('aura')}}
   if(w.id==='shadow'){w.hT=(w.hT||0)-dt;if(w.hT<=0){w.hT=.1;(p.hist||Object.defineProperty(p,'hist',{value:[],enumerable:false,writable:true}).hist).push({x:p.x,y:p.y});if(p.hist.length>40)p.hist.shift()}}
+  if(w.id==='geo'){w.sqT=(w.sqT??1.2)-dt;if(w.sqT<=0){w.sqT=2.46;const R=(E?125:D.rad[L])*A*1.25,dmg=(E?58:D.dmg[L])*(L>=5&&!E?1.2:1),bd=E?4:3.2;slashArc(p.x,p.y,0,R,TAU,dmg*.75,E);(G.bar||(G.bar=[])).push({x:p.x,y:p.y,R,dmg:dmg*.32,t:0,max:bd,tk:.35});(G.gfx||(G.gfx=[])).push({k:'sq',x:p.x,y:p.y-8,R,a:G.t,t:0,max:bd,hold:1});near(p.x,p.y,R+30,e=>{if(Math.hypot(e.x-p.x,e.y-p.y)<R+e.r)slowE(e,.55,1.2)})}}
   w.t-=dt;if(w.t>0)return;
   if(w.id==='geo'){
     const ts=nearest(3,520*A),t0=ts[0],R=(E===2?125:E?125:D.rad[L])*A,dmg=(E===2?58:E?58:D.dmg[L])*(L>=5&&!E?1.2:1);w.t=(E===2?.66:E?.72:D.cd[L])*cdm;p.swing=.6;
-    const sh=E?7:(w.sh=((w.sh||0)+1)%3,1<<w.sh);
+    const sh=E?3:(w.sh=((w.sh||0)+1)%2,1<<w.sh);
     if(sh&1){const tx=t0?t0.x:p.x+(p.fx||1)*120,ty=t0?t0.y:p.y+(p.fy||0)*120;slashArc(tx,ty,0,R,TAU,dmg*1.2,E);(G.gfx||(G.gfx=[])).push({k:'circ',x:tx,y:ty,R,a:G.t,t:0,max:.5})}
     if(sh&2){const a=t0?Math.atan2(t0.y-p.y,t0.x-p.x):Math.atan2(p.fy||0,p.fx||1),n=E?5:D.ec[L];for(let i=0;i<n;i++){const aa=a+(i-(n-1)/2)*.22;G.proj.push({k:'shard',src:'geo',c:'#ffcf4a',sc:'#ff8a2a',x:p.x,y:p.y-10,vx:Math.cos(aa)*700,vy:Math.sin(aa)*700,a:aa,r:10,dmg:dmg*.85,prc:5,life:.9,hit:new Set()})}(G.gfx||(G.gfx=[])).push({k:'tri',x:p.x,y:p.y-14,R:40,a,t:0,max:.35})}
-    if(sh&4){slashArc(p.x,p.y,0,R*1.25,TAU,dmg*.75,E);const bd=E?4:3.2;(G.bar||(G.bar=[])).push({x:p.x,y:p.y,R:R*1.25,dmg:dmg*.32,t:0,max:bd,tk:.35});(G.gfx||(G.gfx=[])).push({k:'sq',x:p.x,y:p.y-8,R:R*1.25,a:G.t,t:0,max:bd,hold:1});near(p.x,p.y,R*1.25+30,e=>{if(Math.hypot(e.x-p.x,e.y-p.y)<R*1.25+e.r)slowE(e,.55,1.2)})}
     sfx('beam');return;
   }
   if(w.id==='shadow'){
