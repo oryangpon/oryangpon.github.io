@@ -260,7 +260,7 @@ h2{font:400 32px/1.1 "Black Han Sans",sans-serif;margin:0 0 14px;color:#fff}
  <div class="panel">
   <h2>공지사항</h2>
   <p class="ver">12월 4일 업데이트</p>
-  <h3>무기 개성 강화</h3><ul><li><b>자 부메랑</b>: 돌아올 때 피해 1.5배 + 적 탄환을 쳐냄</li><li><b>먹물 폭탄</b>: 먹물에 젖은 적은 1.5초간 모든 공격에 15% 더 아프게 맞음</li><li><b>컴퍼스 궤도</b>: 넉백 강화 + 진화 전에도 적 탄환 20% 차단</li><li><b>계산 폭발</b>: 결과 30 이상 폭발에 맞은 적 0.6초 경직 (보스 제외)</li></ul>
+  <h3>무기 개성 강화</h3><ul><li><b>자 부메랑</b>: 돌아올 때 피해 1.5배 + 적 탄환을 쳐냄</li><li><b>먹물 폭탄</b>: 먹물에 젖은 적은 1.5초간 모든 공격에 15% 더 아프게 맞음</li><li><b>컴퍼스 궤도</b>: 넉백 강화 + 진화 전에도 적 탄환 20% 차단 · 탄환을 막으면 4% 확률(진화 6%)로 <b>2초 시간 정지</b> — 적과 탄환이 멈춤 (보스는 크게 느려짐, 쿨 12초)</li><li><b>계산 폭발</b>: 결과 30 이상 폭발에 맞은 적 0.6초 경직 (보스 제외)</li></ul>
   <h3>신규</h3><ul><li><b>신캐릭터 · 컴싸</b> (잉크 상점 2,500): 답안지의 원숭이 왕. 여의봉 근접 3연타(반원 → 반원 → 내려찍기) · <b>E · Space · 우클릭 꾹 눌러 차징 점프</b> ①~⑤칸 마킹 후 커서 방향으로 도약, 여의봉을 꽂고 착지 충격파 (폰은 점프 버튼) · 차징이 높을수록 착지 넉백과 체력 회복(즉시 + 3초 지속)이 커져요</li><li><b>스킨 · 사이버</b> (잉크 상점 1,500, 컴싸 보유 시): 네온 외형 + 휘두르기·내려찍기·점프·착지 이펙트 전부 사이버 스타일 · 캐릭터 카드 오른쪽 아래 <b>🎨 스킨</b> 버튼에서 장착</li><li><b>잉크 상점</b>: 판마다 버틴 시간·처치·보스 처치로 잉크를 모아 체력·공격력·쿨다운 등 11가지 영구 강화 (로그인 필요)</li><li><b>오늘의 도전</b>: 매일 바뀌는 캐릭터 + 변형 규칙 2개로 모두가 같은 조건에서 도전 · 강화 미적용 · 하루 랭킹 · 5분 이상 버티면 첫 보너스 잉크</li><li>온라인 협동도 잉크를 얻고, 각자 산 강화가 적용돼요</li></ul>
   <p class="ver">12월 3일 대규모 밸런스 패치</p>
   <h3>무기 · 아이템</h3><ul><li>연필: 공격 속도 감소 · 샤프 난사 연사 느려짐</li><li>컴퍼스: 공격력·바늘 수·회전 속도 감소, 적 탄환은 <b>각성 후에만</b> 45% 확률로 차단</li><li>형광펜: 공격력 감소, 이제 <b>앞에서부터 N마리만 관통</b> (레벨업마다 관통 +1)</li><li>주사위: 공격력·폭발 범위 감소 · 대신 눈마다 고유 효과 (1 체력 회복 · 3 둔화 · 5 보호막 · 6 4초간 전체 공격력 +12%)</li><li>크레파스 · 포스트잇 상향 (포스트잇 캐릭터: 사역마 피해 +20%, 체력 +15)</li><li>지우개 장막 범위·공격력 상향</li><li>복사기: 관통 +1 추가 · 발사체 보너스 최대 +2</li><li>반창고: 초반 회복량 상향, 만렙 회복량 소폭 하향</li><li>한도 추가: 쿨다운 감소 최대 80% · 이동속도 최대 +60% · 관통 최대 8</li></ul>
@@ -563,7 +563,7 @@ const WEAP={
   ruler:{n:'자 부메랑',d:['날아갔다 돌아오며 두 번 벤다. 돌아올 때는 피해 1.5배 + 적 탄환을 쳐낸다','공격력 +6','자 +1','공격력 +6','자 +1, 사거리 +20%','공격력 +6, 쿨다운 -7%'],
     cnt:[1,1,2,2,3,3],dmg:[16,22,22,28,28,34],rng:[1,1,1,1,1.2,1.2],cd:[1.7,1.6,1.6,1.5,1.45,1.35],
     evo:{n:'강철 30cm',need:'lens',d:'거대한 강철자 3개가 사방으로, 공격력 44'},evo2:{n:'1m 강철자',d:'초대형 강철자 4개가 사방으로, 공격력 60'}},
-  compass:{n:'컴퍼스 궤도',d:['바늘이 몸 주위를 돌며 적을 강하게 밀쳐내고, 적 탄환을 20% 확률로 막는다 (진화 시 45%)','공격력 +0','바늘 +1, 공격력 +3, 반경 +8%','반경 +5%','바늘 +1, 공격력 +3, 회전 +15%','공격력 +3, 반경 +7%'],
+  compass:{n:'컴퍼스 궤도',d:['바늘이 몸 주위를 돌며 적을 강하게 밀쳐내고, 적 탄환을 20% 확률로 막는다 (진화 시 45%). 막을 때 낮은 확률로 2초간 시간 정지 (쿨 12초)','공격력 +0','바늘 +1, 공격력 +3, 반경 +8%','반경 +5%','바늘 +1, 공격력 +3, 회전 +15%','공격력 +3, 반경 +7%'],
     cnt:[2,2,3,3,4,4],dmg:[8,8,11,11,14,17],rad:[70,70,76,80,80,86],spd:[2.6,2.6,2.8,2.8,3.2,3.5],
     evo:{n:'완벽한 원',need:'glass',d:'안팎 이중 궤도 바늘이 역회전, 적 탄환 45% 확률로 차단'},evo2:{n:'천구의 궤도',d:'삼중 궤도 바늘이 교차 회전, 공격력 22, 적 탄환 45% 차단'}},
   ink:{n:'먹물 폭탄',d:['적 무리에 먹물 웅덩이를 터뜨린다. 먹물에 젖은 적은 1.5초간 모든 공격에 15% 더 아프게 맞는다','공격력 +2','폭탄 +1, 범위 +10%','공격력 +2, 지속 +0.5초','폭탄 +1, 범위 +6%','공격력 +3, 범위 +8%'],
@@ -1147,7 +1147,7 @@ function fire(w,dt){
     w.ang+=dt;w.rings=rings;
     for(const [n,R,sp,dir] of rings)for(let i=0;i<n;i++){const a=w.ang*sp*dir+i/n*TAU,x=p.x+Math.cos(a)*R,y=p.y+Math.sin(a)*R;
       near(x,y,40,e=>{if(e.cdc>G.t)return;if(Math.hypot(e.x-x,e.y-y)<e.r+11){e.cdc=G.t+hc;hit(e,dmg,Math.cos(a),Math.sin(a),1.5)}});
-      for(const b of G.eb)if(b.life>0&&Math.hypot(b.x-x,b.y-y)<b.r+12){if(b.cpR==null)b.cpR=Math.random();if(b.cpR<(E?.45:.2)){b.life=0;burst(b.x,b.y,'#7fe8ff',5,110)}}}
+      for(const b of G.eb)if(b.life>0&&Math.hypot(b.x-x,b.y-y)<b.r+12){if(b.cpR==null)b.cpR=Math.random();if(b.cpR<(E?.45:.2)){b.life=0;burst(b.x,b.y,'#7fe8ff',5,110);if(Math.random()<(E?.06:.04)&&!((G.cmpCD||0)>G.t)){G.cmpCD=G.t+12;G.cmpTS=G.t+2;sfx('aura');G.flash=Math.max(G.flash,.12);if(G.texts.length<80)G.texts.push({x:p.x,y:p.y-60,v:'째깍! 시간 정지',life:1.4,big:true,col:'#bfe6ff'});lfxRing(p.x,p.y,320,'#bfe6ff')}}}}
     return;
   }
   if(E===2&&w.id==='eraser'){w.t2=(w.t2??1.5)-dt;if(w.t2<=0){w.t2=3;const R2=200*A;w.wave=.45;near(p.x,p.y,R2+30,e=>{const dx=e.x-p.x,dy=e.y-p.y,d=Math.hypot(dx,dy)||1;if(d<R2+e.r)hit(e,40,dx/d,dy/d,e.boss?.1:.4)});for(const b of G.eb)if(b.life>0&&Math.hypot(b.x-p.x,b.y-p.y)<R2){b.life=0;burst(b.x,b.y,'#ffffff',3,90)}G.shake=Math.max(G.shake,3)}}
@@ -1490,7 +1490,7 @@ function update(dt){
     const rg=(e.rage||0)>G.t;if(rg&&Math.random()<dt*6&&G.parts.length<500)G.parts.push({x:e.x+rnd(-e.r,e.r),y:e.y-e.r*.5,vx:0,vy:-50,life:.35,r:2,c:'#ff2e4d'});
     if(e.type==='dash'&&!(G.arena&&!G.arena.open)){e.dsT=(e.dsT??rnd(1.5,3))-dt;if(e.dsS==null&&e.dsT<=0&&d<420){e.dsS=.55;e.dsA=Math.atan2(dy,dx)}if(e.dsS!=null){e.dsS-=dt;if(e.dsS>0){sx=sy=0}else if(e.dsS>-.42){const v=560/e.spd;sx=Math.cos(e.dsA)*v;sy=Math.sin(e.dsA)*v}else{e.dsS=null;e.dsT=rnd(2.6,3.4)}}}
     if(e.type==='bomb'){if(e.fuse!=null){e.fuse-=dt;sx=sy=0;if(e.fuse<=0){e.dead=true;G.kills++;burst(e.x,e.y,'#7b5cff',24,260,true);G.shake=Math.max(G.shake,6);sfx('boom');hurtNear(e.x,e.y,76,e.dmg,'blind');dropGem(e.x,e.y,e.xp);continue}}else if(d<75&&!(G.arena&&!G.arena.open))e.fuse=.6}
-    const sl=((e.slow||0)>G.t?(e.slowF||1):1)*(rg?1.6:1)*G.cm.espd*(G.stopT>G.t?.05:1);e.x+=(sx*e.spd*sl+e.vx)*dt;e.y+=(sy*e.spd*sl+e.vy)*dt;e.vx*=Math.pow(.02,dt);e.vy*=Math.pow(.02,dt);
+    const sl=((e.slow||0)>G.t?(e.slowF||1):1)*(rg?1.6:1)*G.cm.espd*(G.stopT>G.t?.05:1)*((G.cmpTS||0)>G.t?(e.boss?.3:0):1);e.x+=(sx*e.spd*sl+e.vx)*dt;e.y+=(sy*e.spd*sl+e.vy)*dt;e.vx*=Math.pow(.02,dt);e.vy*=Math.pow(.02,dt);
     if(G.arena&&!G.arena.open){const A=G.arena,ax=e.x-A.x,ay=e.y-A.y,ad=Math.hypot(ax,ay)||1;if(ad<A.R+e.r&&!A.fade){e.x=A.x+ax/ad*(A.R+e.r);e.y=A.y+ay/ad*(A.R+e.r)}}
     if(d<e.r+p.r-2&&e.type!=='bomb')hurt(e.dmg*(rg?1.5:1),e.touch);
     if(d>Math.hypot(W,H)*.9){const a=rnd(0,TAU),r=Math.hypot(W,H)/2+50;e.x=p.x+Math.cos(a)*r;e.y=p.y+Math.sin(a)*r}
@@ -1532,7 +1532,7 @@ function update(dt){
   if(G.endAt&&G.t>=G.endAt&&!G.arena){G.endAt=0;openEnding('normal')}
   if(G.dread){const D=G.dread;D.t+=dt;D.bt-=dt;if(D.bt<=0){D.bt=Math.max(.32,1.05-D.t*.12);sfx('beat');G.shake=Math.max(G.shake,2+D.t*.8)}if(D.t>=D.dur){G.dread=null;startBoss('exec',1)}}
   const AR=G.arena&&!G.arena.fade&&!G.arena.open?G.arena:null;const CZL=[],CTL=[];for(const i of PI){sw(i);if(G.cz&&G.cz.t>0)CZL.push(G.cz);const cw=wOf('crayon');if(cw&&cw.bb&&cw.tr&&cw.tr.length)CTL.push(cw)}sw(o0);
-  for(const b of G.eb){let bs=1;for(const Z of CZL){if(b.x>Z.x0&&b.x<Z.x1&&b.y>Z.y0&&b.y<Z.y1&&(b.czT||0)<2.2&&czInZ(Z,b.x,b.y)){b.czT=(b.czT||0)+dt;bs=.15;break}}
+  const TSo=(G.cmpTS||0)>G.t;for(const b of G.eb){let bs=1;if(TSo){continue}for(const Z of CZL){if(b.x>Z.x0&&b.x<Z.x1&&b.y>Z.y0&&b.y<Z.y1&&(b.czT||0)<2.2&&czInZ(Z,b.x,b.y)){b.czT=(b.czT||0)+dt;bs=.15;break}}
     if(bs===1&&(b.ctT||0)<3)for(const CTR of CTL){if(b.x>CTR.bb[0]&&b.x<CTR.bb[1]&&b.y>CTR.bb[2]&&b.y<CTR.bb[3]){for(let k=0;k<CTR.tr.length;k+=2){const q=CTR.tr[k];if(Math.abs(q.x-b.x)<q.r&&Math.abs(q.y-b.y)<q.r&&Math.hypot(q.x-b.x,q.y-b.y)<q.r){b.ctT=(b.ctT||0)+dt;bs=.1;break}}}if(bs<1)break}
     b.x+=b.vx*dt*bs;b.y+=b.vy*dt*bs;b.life-=dt;if(AR&&!b.bb&&Math.hypot(b.x-AR.x,b.y-AR.y)<AR.R+6){b.life=0;burst(b.x,b.y,'#ff2e4d',3,70);continue}const hi=hitPl(b.x,b.y,b.r-3);if(hi>=0){withP(hi,()=>hurt(b.dmg,b.eff));b.life=0}}
   G.eb=G.eb.filter(b=>b.life>0);
@@ -2941,6 +2941,7 @@ function draw(){
   ctx.restore();
   ctx.fillStyle=VIG;ctx.fillRect(0,0,W,H);
   if(G.stopT>G.t){ctx.fillStyle='rgba(110,150,255,.16)';ctx.fillRect(0,0,W,H)}
+  if((G.cmpTS||0)>G.t){const k=G.cmpTS-G.t;ctx.save();ctx.fillStyle='rgba(180,200,230,'+(.14+.06*Math.sin(G.t*20))+')';ctx.fillRect(0,0,W,H);ctx.translate(W/2,H/2);ctx.strokeStyle='rgba(232,240,255,.55)';ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,0,Math.min(W,H)*.42,-Math.PI/2,-Math.PI/2+TAU*(k/2));ctx.stroke();ctx.restore()}
   for(const e of G.e){if(!e.gold||e.dead)continue;const sx=e.x-cx,sy=e.y-cy,on=sx>24&&sx<W-24&&sy>24&&sy<H-24,lf=Math.max(0,e.goldT-G.t);ctx.save();ctx.fillStyle='#ffd23f';ctx.strokeStyle='#120f18';ctx.lineWidth=2;ctx.font='bold 13px Jua,sans-serif';ctx.textAlign='center';
     if(on){const bob=Math.sin(G.t*8)*4;ctx.beginPath();ctx.moveTo(sx,sy-46+bob);ctx.lineTo(sx-10,sy-62+bob);ctx.lineTo(sx+10,sy-62+bob);ctx.closePath();ctx.fill();ctx.stroke();ctx.fillText(lf.toFixed(0)+'초',sx,sy-68+bob)}
     else{const mx=W/2,my=H/2,a=Math.atan2(sy-my,sx-mx),kx=Math.abs(Math.cos(a))>1e-4?(W/2-36)/Math.abs(Math.cos(a)):1e9,ky=Math.abs(Math.sin(a))>1e-4?(H/2-36)/Math.abs(Math.sin(a)):1e9,k=Math.min(kx,ky),px=mx+Math.cos(a)*k,py=my+Math.sin(a)*k;ctx.translate(px,py);ctx.save();ctx.rotate(a);ctx.shadowColor='#ffd23f';ctx.shadowBlur=16;ctx.beginPath();ctx.moveTo(18,0);ctx.lineTo(-10,-12);ctx.lineTo(-4,0);ctx.lineTo(-10,12);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();ctx.fillText('황금 낙서 '+lf.toFixed(0)+'초',-Math.cos(a)*62,-Math.sin(a)*30-18)}
