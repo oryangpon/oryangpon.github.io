@@ -5480,6 +5480,40 @@ function skTxt(v){if(typeof v!=='string')return v;let sk='';try{sk=P().skin}catc
 const SKST={zeus:['天罰','신의','심판'],emp:['御璽','어명','이오']};
 function skStamp(big){let sk='';try{sk=P().skin}catch(e){}const M=SKST[sk];if(big){ctx.fillText(M?M[0]:'결재',0,14)}else{ctx.fillText(M?M[1]:'참 잘',0,-1);ctx.fillText(M?M[2]:'했어요',0,10)}}
 
+/* ---------- 신성 전용: 신의 현신 (처치 150마다 · 각성 · 보스 처치) ---------- */
+const GAVN={zeus:['⚡','제우스','bolt'],hades:['💀','하데스','soul'],pos:['🔱','포세이돈','wave'],aph:['♥','아프로디테','heart'],ath:['🛡','아테나','spear'],apo:['☀','아폴론','sun'],art:['☾','아르테미스','arrow'],hep:['🔨','헤파이스토스','spark'],are:['⚔','아레스','spear'],fate:['🎲','포르투나','wheel'],idol:['♪','아이돌','note']};
+function gavPal(sk){return (typeof GTP!=='undefined'&&GTP[sk])||GAP[sk]}
+function gavStart(why){const p=P();if(!p||!GAVN[p.skin]||G.prev&&why!=='prev')return;if(G.gav&&G.gav.t<G.gav.dur)return;const sk=p.skin,N=GAVN[sk],Pl=gavPal(sk);
+  const oc=document.createElement('canvas');oc.width=360;oc.height=360;try{drawHero(oc.getContext('2d'),180,250,{skin:sk,kind:p.kind,tier:2,relic:true,moving:false,anim:0,fx:1,fy:0},1.6,1,p.kind,p.col,false,2)}catch(e){}
+  const pts=[];for(let i=0;i<46;i++)pts.push({x:Math.random(),y:Math.random(),s:.6+Math.random()*.8,d:Math.random()*.6,r:Math.random()*6.28});
+  G.gav={t:0,dur:2.8,sk,N,P:Pl,oc,pts,why};G.shake=Math.max(G.shake||0,10);try{sfx('boom');sfx('aura')}catch(e){}
+  if(sk==='idol'){try{sfx('ienc')}catch(e){}}}
+function gavDraw(){const A=G&&G.gav;if(!A||A.t>=A.dur)return;const k=A.t/A.dur,a=Math.min(1,A.t/.35)*Math.min(1,(A.dur-A.t)/.6),P0=A.P,T=G.t,cx=W/2,cy=H/2;ctx.save();
+  ctx.fillStyle='rgba(4,3,10,'+(.42*a)+')';ctx.fillRect(0,0,W,H);
+  ctx.globalCompositeOperation='lighter';
+  {ctx.save();ctx.translate(cx,-40);for(let i=0;i<16;i++){const an=Math.PI/2+(i-7.5)*.11+Math.sin(T*1.5+i)*.03,ln=H*1.3;const g=ctx.createLinearGradient(0,0,Math.cos(an)*ln,Math.sin(an)*ln);g.addColorStop(0,hexA(P0[0],.5*a));g.addColorStop(.5,hexA(P0[2],.22*a));g.addColorStop(1,hexA(P0[2],0));ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(Math.cos(an-.035)*ln,Math.sin(an-.035)*ln);ctx.lineTo(Math.cos(an+.035)*ln,Math.sin(an+.035)*ln);ctx.closePath();ctx.fill()}ctx.restore()}
+  {const rise=(1-Math.min(1,k*2.2))*60,sc=Math.min(W,H)/360*1.25;ctx.save();ctx.globalAlpha=.55*a;ctx.globalCompositeOperation='lighter';ctx.drawImage(glowDot(hexA(P0[2],.6),80),cx-160,cy-260+rise);ctx.globalCompositeOperation='source-over';ctx.globalAlpha=.62*a;ctx.drawImage(A.oc,cx-180*sc,cy+40-250*sc+rise,360*sc,360*sc);ctx.restore()}
+  ctx.globalCompositeOperation='lighter';const ty=A.N[2];
+  for(const q of A.pts){const u=Math.max(0,Math.min(1,(k-q.d*.5)/(1-q.d*.5)));if(u<=0)continue;const x=q.x*W,y=q.y*H;ctx.save();ctx.globalAlpha=a*(1-u*.3);
+    if(ty==='bolt'&&q.s>1.1&&u<.5){ctx.strokeStyle=P0[0];ctx.lineWidth=3;ctx.beginPath();let px=x,py=0;ctx.moveTo(px,py);while(py<y){px+=(Math.random()-.5)*40;py+=30;ctx.lineTo(px,py)}ctx.stroke();ctx.strokeStyle=hexA(P0[2],.6);ctx.lineWidth=9;ctx.stroke();ctx.drawImage(glowDot(hexA(P0[1],.8),30),px-60,py-60)}
+    else if(ty==='soul'){const yy=y-u*160;ctx.drawImage(glowDot(hexA(P0[1],.7),14*q.s),x-28*q.s,yy-28*q.s);ctx.fillStyle=P0[0];ctx.beginPath();ctx.arc(x,yy,3*q.s,0,TAU);ctx.fill()}
+    else if(ty==='wave'){const yy=H*(1-u*1.2)+Math.sin(q.x*12+T*4)*20;ctx.fillStyle=hexA(P0[1],.35);ctx.beginPath();ctx.arc(x,yy,10*q.s,0,TAU);ctx.fill();ctx.drawImage(glowDot(hexA(P0[2],.5),16),x-32,yy-32)}
+    else if(ty==='heart'||ty==='note'){const yy=y-u*120,s=q.s*(ty==='heart'?1.6:1);ctx.font='bold '+Math.round(26*s)+'px sans-serif';ctx.textAlign='center';ctx.fillStyle=P0[q.s>1?0:2];ctx.fillText(ty==='heart'?'♥':(q.s>1?'♪':'♫'),x,yy)}
+    else if(ty==='spear'||ty==='arrow'){const yy=-60+u*(H+120)*q.s,an=Math.PI/2+.25;ctx.translate(x-u*120,yy);ctx.rotate(an);ctx.strokeStyle=P0[0];ctx.lineWidth=ty==='spear'?4:2.2;ctx.beginPath();ctx.moveTo(-40,0);ctx.lineTo(20,0);ctx.stroke();ctx.fillStyle=P0[1];ctx.beginPath();ctx.moveTo(32,0);ctx.lineTo(18,-6);ctx.lineTo(18,6);ctx.closePath();ctx.fill();ctx.drawImage(glowDot(hexA(P0[2],.5),12),-24,-24)}
+    else if(ty==='spark'){const yy=y+u*u*200-u*140,xx=x+(q.r-3)*u*30;ctx.fillStyle=q.s>1?P0[0]:P0[1];ctx.fillRect(xx-3,yy-3,6,6);ctx.drawImage(glowDot(hexA(P0[2],.6),10),xx-20,yy-20)}
+    else{ctx.drawImage(glowDot(hexA(P0[q.s>1?1:2],.7),12*q.s),x-24*q.s,y-24*q.s-u*60)}
+    ctx.restore()}
+  if(ty==='sun'||ty==='wheel'||ty==='arrow'){ctx.save();ctx.translate(cx,cy-H*.18);ctx.rotate(T*(ty==='wheel'?2.2:.4));ctx.globalAlpha=a*.8;const R=Math.min(W,H)*.16;ctx.strokeStyle=P0[1];ctx.lineWidth=6;ctx.beginPath();ctx.arc(0,0,R,0,TAU);ctx.stroke();ctx.lineWidth=3;for(let i=0;i<(ty==='wheel'?8:16);i++){const an=i/(ty==='wheel'?8:16)*TAU;ctx.beginPath();ctx.moveTo(Math.cos(an)*R*(ty==='wheel'?.15:1.1),Math.sin(an)*R*(ty==='wheel'?.15:1.1));ctx.lineTo(Math.cos(an)*R*(ty==='wheel'?1:1.5),Math.sin(an)*R*(ty==='wheel'?1:1.5));ctx.stroke()}ctx.drawImage(glowDot(hexA(P0[2],.6),60),-120,-120);ctx.restore()}
+  ctx.globalCompositeOperation='source-over';
+  {const s=Math.min(1,A.t/.4),sc=1+(1-s)*.6,fs=Math.round(Math.min(W,H)*.075);ctx.save();ctx.translate(cx,H*.2);ctx.scale(sc,sc);ctx.globalAlpha=a;ctx.font='900 '+fs+'px "Black Han Sans",sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';const t1=A.N[0]+' '+A.N[1]+' 강림 '+A.N[0];ctx.lineWidth=fs*.22;ctx.strokeStyle='#07060b';ctx.strokeText(t1,0,0);const g=ctx.createLinearGradient(0,-fs/2,0,fs/2);g.addColorStop(0,'#ffffff');g.addColorStop(.5,P0[1]);g.addColorStop(1,P0[2]);ctx.fillStyle=g;ctx.fillText(t1,0,0);
+    ctx.font='700 '+Math.round(fs*.32)+'px sans-serif';ctx.lineWidth=5;ctx.strokeText('— 신 의 현 신 —',0,fs*.75);ctx.fillStyle=P0[0];ctx.fillText('— 신 의 현 신 —',0,fs*.75);ctx.restore()}
+  ctx.restore()}
+{const o=update;update=function(dt){o(dt);if(!G)return;if(G.gav){G.gav.t+=dt;if(G.gav.t>=G.gav.dur)G.gav=null}const p=P();if(!p||!GAVN[p.skin])return;if(G.prev){if(G.t-(G._gpv==null?-6:G._gpv)>8&&G.t>1.5){G._gpv=G.t;gavStart('prev')}return}
+  const kc=Math.floor((G.kills||0)/150);if(G._gk==null)G._gk=kc;if(kc>G._gk){G._gk=kc;gavStart('kill')}
+  if(G._gt==null)G._gt=p.tier||0;if((p.tier||0)>G._gt){G._gt=p.tier||0;gavStart('tier')}
+  const bk=(G.e||[]).filter(e=>e.boss&&!e.dead).length;if(G._gb!=null&&bk<G._gb)gavStart('boss');G._gb=bk}}
+{const o=draw;draw=function(){o();try{if(G&&G.gav)gavDraw()}catch(e){}}}
+
 })();
 
 </script>
