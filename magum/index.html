@@ -22,6 +22,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b0912;color:#f2ecff;
 #bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#7affc0,#5ab4ff);transition:width .15s}
 #bar.boss i{background:linear-gradient(90deg,#ff3a5a,#ffb03a)}
 #bossBtn{position:absolute;right:8px;bottom:10px;display:none}
+#autoBoss{position:absolute;left:8px;bottom:10px;padding:6px 10px;border-radius:999px;border:1px solid rgba(255,255,255,.3);background:rgba(0,0,0,.5);color:#bbb;font-family:inherit;font-weight:900;font-size:11px;cursor:pointer}
+#autoBoss.on{color:#ffe066;border-color:#ffd36a;background:rgba(60,40,0,.6)}
 #bossBtn.on{display:block;animation:pulse 1.2s infinite}
 @keyframes pulse{50%{box-shadow:0 0 0 4px rgba(255,90,90,.35),0 0 20px #ff5a5a}}
 .skills{display:flex;gap:6px;padding:6px 10px;background:linear-gradient(#0b0912,#120f1e)}
@@ -127,6 +129,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b0912;color:#f2ecff;
  <div id="bw"><canvas id="bc"></canvas>
   <div id="stg"><b id="stT">1-1</b><small id="stS">초록 숲</small><div id="bar"><i></i></div></div>
   <button class="bb" id="bossBtn">👑 보스 도전</button>
+  <button id="autoBoss">👑 자동 ON</button>
  </div>
  <div class="skills" id="skills"></div>
  <div class="tabs"><button class="tab on" data-t="up">⚔️ 강화<span class="dot"></span></button><button class="tab" data-t="gear">🎁 장비<span class="dot"></span></button><button class="tab" data-t="pet">🐾 동료<span class="dot"></span></button><button class="tab" data-t="forge">🔨 대장간<span class="dot"></span></button><button class="tab" data-t="quest">📜 퀘스트<span class="dot"></span></button><button class="tab" data-t="rank">🏆 랭킹<span class="dot"></span></button><button class="tab" data-t="re">👻 환생<span class="dot"></span></button></div>

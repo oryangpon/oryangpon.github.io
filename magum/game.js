@@ -44,8 +44,8 @@ const goldOf=s=>2.2*Math.exp((Math.min(s,100)-1)*Math.log(1.128)+Math.max(0,s-10
 
 /* ================= SAVE ================= */
 let S;
-function fresh(){return {gold:0,gem:300,soul:0,stage:1,kills:0,farm:false,max:1,lv:{atk:0,crit:0,cdmg:0,spd:0,gold:0},inv:{w:[0,0,0,0,0,0],r:[0,0,0,0,0,0],n:[0,0,0,0,0,0],c:[0,0,0,0,0,0]},auto:true,last:Date.now(),gps:0,re:0,cl:{},best:1,enh:0,prot:false,pets:{},peq:[],q:{},ach:{},tot:{kills:0,boss:0,enh:0,gacha:0,pg:0},nick:'',fast:false}}
-function load(){let o=null;try{o=JSON.parse(localStorage.getItem('magum1')||'null')}catch(e){}S=fresh();if(o&&typeof o==='object'){for(const k in o)S[k]=o[k];S.lv=Object.assign(fresh().lv,o.lv||{});S.inv=Object.assign(fresh().inv,o.inv||{});S.cl=o.cl||{};S.tot=Object.assign(fresh().tot,o.tot||{});S.pets=o.pets||{};S.peq=o.peq||[];S.q=o.q||{};S.ach=o.ach||{};S.best=Math.max(o.best||1,o.max||1)}}
+function fresh(){return {gold:0,gem:300,soul:0,stage:1,kills:0,farm:false,max:1,lv:{atk:0,crit:0,cdmg:0,spd:0,gold:0},inv:{w:[0,0,0,0,0,0],r:[0,0,0,0,0,0],n:[0,0,0,0,0,0],c:[0,0,0,0,0,0]},auto:true,last:Date.now(),gps:0,re:0,cl:{},best:1,enh:0,prot:false,pets:{},peq:[],q:{},ach:{},tot:{kills:0,boss:0,enh:0,gacha:0,pg:0},nick:'',fast:false,autoB:true}}
+function load(){let o=null;try{o=JSON.parse(localStorage.getItem('magum1')||'null')}catch(e){}S=fresh();if(o&&typeof o==='object'){for(const k in o)S[k]=o[k];S.lv=Object.assign(fresh().lv,o.lv||{});S.inv=Object.assign(fresh().inv,o.inv||{});S.cl=o.cl||{};S.tot=Object.assign(fresh().tot,o.tot||{});S.pets=o.pets||{};S.peq=o.peq||[];S.q=o.q||{};S.ach=o.ach||{};S.best=Math.max(o.best||1,o.max||1);if(o.autoB===undefined)S.autoB=true}}
 function save(){S.last=Date.now();try{localStorage.setItem('magum1',JSON.stringify(S))}catch(e){}cloudQ()}
 setInterval(save,5000);addEventListener('visibilitychange',()=>{if(document.hidden){HIDE_AT=Date.now();save();cloudSave(true)}else offline()});addEventListener('pagehide',save);
 
@@ -283,12 +283,12 @@ function dealHit(mult,noCrit){const m=B.mon;if(!m||m.dead)return;const st=stats(
  if(m.hp<=0)killMon()}
 function tierCol(){const t=Math.max(0,best('w'));if(RAGE>0)return '#ff5a3a';return t===5?hsl((performance.now()*.09)%360,100,70):TIER[t].gw}
 function killMon(){const m=B.mon;m.dead=1;S.tot.kills++;qAdd('kills',1);const c=monCenter(m),st=stats();const g=goldOf(S.stage)*(m.boss?12:1)*st.gm;S.gold+=g;S._gold=(S._gold||0)+g;burst(c[0],c[1],[m.c,'#fff',shade(m.c,-.3)],m.boss?60:22,m.boss?7:4.5);B.F.push({k:'ring',x:c[0],y:c[1],r:BH*.3*m.sz,c:m.c,l:1});sfx('kill');coins(c[0],c[1],m.boss?14:Math.min(6,3+Math.floor(Math.random()*3)));B.F.push({k:'num',x:c[0],y:c[1]-BH*.3,t:'+'+fmt(g)+' 🪙',c:'#ffe066',s:14,l:1});
- if(m.boss){B.shake=12;vib([40,30,80]);const fc=!S.cl[S.stage];S.cl[S.stage]=1;let gm=5+Math.floor(Math.sqrt(S.stage));if(fc&&S.stage%10===0)gm+=50;if(m.fin)gm+=5000;S.gem+=gm;sfx('clear');if(m.fin){S.won=(S.won|0)+1;S.farm=true;setTimeout(ending,900)}else S.stage++;S.max=Math.max(S.max,S.stage);S.best=Math.max(S.best||1,S.max);S.tot.boss++;qAdd('boss',1);rankPush();S.kills=0;banner('STAGE CLEAR','💎 +'+gm+(fc&&S.stage%10===1?' (10스테이지 돌파 보너스!)':''),'#ffe066');
+ if(m.boss){B.shake=12;vib([40,30,80]);const fc=!S.cl[S.stage];S.cl[S.stage]=1;let gm=5+Math.floor(Math.sqrt(S.stage));if(fc&&S.stage%10===0)gm+=50;if(m.fin&&!S.won)gm+=5000;S.gem+=gm;sfx('clear');if(m.fin){S.won=(S.won|0)+1;S.farm=true;setTimeout(ending,900)}else S.stage++;S.max=Math.max(S.max,S.stage);S.best=Math.max(S.best||1,S.max);S.tot.boss++;qAdd('boss',1);rankPush();S.kills=0;banner('STAGE CLEAR','💎 +'+gm+(fc&&S.stage%10===1?' (10스테이지 돌파 보너스!)':''),'#ffe066');
   if(fc&&Math.random()<.3){const sl=SLOTS[Math.floor(Math.random()*4)].k,gr=rollGrade(Math.min(2,S.stage/40));S.inv[sl][gr]++;setTimeout(()=>toast('보스 전리품! '+GR[gr]+' '+SLOTS.find(s=>s.k===sl).n+' 획득'),900);dot('gear')}
   if((S.stage-1)%WS===0&&S.stage>1&&!m.fin)setTimeout(()=>{banner('WORLD '+(zIdx(S.stage)+1),zoneOf(S.stage).n+' 진입','#9ae0ff');B.shake=6},1700);save()}
- else{if(!S.farm)S.kills++}
+ else{if(!S.farm)S.kills++;else if(S.autoB&&!(S.stage>=MAXST&&S.won)){B.fk=(B.fk||0)+1;if(B.fk>=20||B.pw>0&&stats().dps>B.pw*1.15){setTimeout(()=>{if(S.farm&&S.autoB){toast('👑 자동 보스 도전!');challenge()}},300)}}}
  B.spawnT=.35;uiStage();hudU(true)}
-function bossFail(){S.farm=true;S.kills=0;B.mon=null;B.spawnT=.6;sfx('fail');banner('보스 실패','강해져서 다시 도전하자','#ff8a8a');uiStage()}
+function bossFail(){S.farm=true;S.kills=0;B.fk=0;B.pw=stats().dps;B.mon=null;B.spawnT=.6;sfx('fail');banner('보스 실패','강해져서 다시 도전하자','#ff8a8a');uiStage()}
 function burst(x,y,cols,n,sp){for(let i=0;i<n;i++){const a=Math.random()*TAU,v=(sp||3)*(.4+Math.random())*BH/280*60;if(B.P.length>400)B.P.shift();B.P.push({x:x,y:y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-v*.4,l:1,d:1.5+Math.random()*1.5,c:cols[i%cols.length],s:2+Math.random()*3.5})}}
 /* coins on fx canvas */
 const fx=$('fx'),fg=fx.getContext('2d');let CO=[];
@@ -371,8 +371,10 @@ function bumpP(id){const p=$(id);p.classList.remove('bump');void p.offsetWidth;p
 function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),1900)}
 function banner(t,s,col){const b=$('ban');b.className='';void b.offsetWidth;b.innerHTML=t+(s?'<small>'+s+'</small>':'');b.style.color=col;b.style.textShadow='0 3px 0 #000,0 0 22px '+col;b.className='on'}
 function dot(t){const b=document.querySelector('.tab[data-t='+t+'] .dot');if(b&&TAB!==t)b.classList.add('on')}
-function uiStage(){const z=zoneOf(S.stage),zi=zIdx(S.stage);$('stT').textContent=(zi+1)+'-'+(((S.stage-1)%WS)+1)+'  ·  STAGE '+S.stage;$('stS').textContent=S.farm?z.n+' · 파밍 중 (보스 도전 가능)':z.n+' · 처치 '+S.kills+'/10';const bar=$('bar');bar.classList.remove('boss');bar.firstChild.style.width=(S.farm?100:S.kills/10*100)+'%';$('bossBtn').classList.toggle('on',S.farm)}
-$('bossBtn').onclick=()=>{ac();S.farm=false;S.kills=10;if(B.mon&&!B.mon.dead&&!B.mon.boss){B.mon=null;B.spawnT=.2}uiStage()};
+function uiStage(){const z=zoneOf(S.stage),zi=zIdx(S.stage);$('stT').textContent=(zi+1)+'-'+(((S.stage-1)%WS)+1)+'  ·  STAGE '+S.stage;$('stS').textContent=S.farm?z.n+(S.autoB&&!(S.stage>=MAXST&&S.won)?' · 파밍 중 · 자동 도전 '+Math.min(20,B.fk||0)+'/20':' · 파밍 중 (보스 도전 가능)'):z.n+' · 처치 '+S.kills+'/10';const bar=$('bar');bar.classList.remove('boss');bar.firstChild.style.width=(S.farm?100:S.kills/10*100)+'%';$('bossBtn').classList.toggle('on',S.farm);const ab=$('autoBoss');ab.textContent=S.autoB?'👑 자동 ON':'👑 자동 OFF';ab.classList.toggle('on',!!S.autoB)}
+function challenge(){S.farm=false;S.kills=10;B.fk=0;if(B.mon&&!B.mon.dead&&!B.mon.boss){B.mon=null;B.spawnT=.2}uiStage()}
+$('bossBtn').onclick=()=>{ac();challenge()};
+$('autoBoss').onclick=()=>{ac();S.autoB=!S.autoB;B.fk=0;toast(S.autoB?'👑 자동 보스 도전 켬':'자동 보스 도전 끔');uiStage();save()};
 let HC={};
 function hudU(force){const st=stats();const v=[fmt(S.gold),fmt(S.gem),S.soul,fmt(st.dps)];if(!force&&v.join('|')===HC.v)return;HC.v=v.join('|');$('gold').textContent=v[0];$('gem').textContent=v[1];$('soul').textContent=v[2];$('pS').style.display=S.soul>0||S.re>0?'flex':'none';$('dps').textContent=v[3];refreshPanel()}
 function uiSkills(){const box=$('skills');if(!box.children.length){SK.forEach(s=>{const b=document.createElement('button');b.className='sk';b.dataset.k=s.k;b.innerHTML='<b>'+s.ic+'</b>'+s.n+'<div class="cd"></div><div class="ct"></div>';b.onclick=()=>{ac();if(S.max<s.st){toast(s.st+'스테이지에서 해금돼');return}useSkill(s.k)};box.appendChild(b)});const a=document.createElement('button');a.className='sk';a.id='auto';a.innerHTML='<b>🔁</b>자동 스킬';a.onclick=()=>{S.auto=!S.auto;uiSkills()};box.appendChild(a)}
