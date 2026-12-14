@@ -32,7 +32,7 @@ let S;
 function fresh(){return {gold:0,gem:300,soul:0,stage:1,kills:0,farm:false,max:1,lv:{atk:0,crit:0,cdmg:0,spd:0,gold:0},inv:{w:[0,0,0,0,0,0],r:[0,0,0,0,0,0],n:[0,0,0,0,0,0],c:[0,0,0,0,0,0]},auto:true,last:Date.now(),gps:0,re:0,cl:{},best:1,enh:0,prot:false,pets:{},peq:[],q:{},ach:{},tot:{kills:0,boss:0,enh:0,gacha:0,pg:0},nick:'',fast:false}}
 function load(){let o=null;try{o=JSON.parse(localStorage.getItem('magum1')||'null')}catch(e){}S=fresh();if(o&&typeof o==='object'){for(const k in o)S[k]=o[k];S.lv=Object.assign(fresh().lv,o.lv||{});S.inv=Object.assign(fresh().inv,o.inv||{});S.cl=o.cl||{};S.tot=Object.assign(fresh().tot,o.tot||{});S.pets=o.pets||{};S.peq=o.peq||[];S.q=o.q||{};S.ach=o.ach||{};S.best=Math.max(o.best||1,o.max||1)}}
 function save(){S.last=Date.now();try{localStorage.setItem('magum1',JSON.stringify(S))}catch(e){}cloudQ()}
-setInterval(save,5000);addEventListener('visibilitychange',()=>{if(document.hidden){save();cloudSave(true)}else offline()});addEventListener('pagehide',save);
+setInterval(save,5000);addEventListener('visibilitychange',()=>{if(document.hidden){HIDE_AT=Date.now();save();cloudSave(true)}else offline()});addEventListener('pagehide',save);
 
 /* ================= STATS ================= */
 const best=k=>{const a=S.inv[k];for(let i=5;i>=0;i--)if(a[i]>0)return i;return -1};
@@ -285,7 +285,15 @@ function bigBurst(x,y,g){const cols=g===5?['#ff5ab0','#ffd36a','#5affc0','#5ab4f
 /* override coin draw for sparks */
 const _sc=stepCoins;
 /* ---- offline ---- */
-function offline(){const now=Date.now(),sec=Math.min(8*3600,(now-(S.last||now))/1000);S.last=now;if(sec<60||!S.gps)return;const g=S.gps*sec*.6;const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60);const o=$('ov');o.innerHTML='<div style="font-size:52px">💤</div><h2>방치 보상</h2><div style="opacity:.8">'+(h?h+'시간 ':'')+m+'분 동안 마검이 혼자 사냥했어</div><div style="font-family:Black Han Sans;font-size:34px;color:#ffe066;text-shadow:0 0 16px #ffaa1a">🪙 +'+fmt(g)+'</div>';const b=document.createElement('button');b.className='bigb';b.textContent='받기';b.onclick=()=>{S.gold+=g;save();o.classList.remove('on');sfx('clear');const r=b.getBoundingClientRect();coins(BW/2,BH/2,20);hudU(true)};o.appendChild(b);o.classList.add('on');save()}
+let HIDE_AT=0;
+function offline(){const now=Date.now(),from=HIDE_AT||S.last||now;HIDE_AT=0;last=0;catchUp((now-from)/1000,true)}
+function catchUp(sec,pop){sec=Math.min(8*3600,sec);if(!(sec>=3))return;const st=stats();if(!(st.dps>0))return;const s0=S.stage;let t=sec,gold=0,kills=0,bosses=0,gems=0,drops=[],g=0;const OVH=.65;
+ while(t>0&&g++<100000){const hp=hpOf(S.stage);
+  if(!S.farm&&S.kills>=10){const tk=hp*9/st.dps+OVH;if(tk<=30+OVH){if(t<tk)break;t-=tk;gold+=goldOf(S.stage)*12*st.gm;kills++;bosses++;const fc=!S.cl[S.stage];S.cl[S.stage]=1;let gm=5+Math.floor(S.stage/10)*2;if(fc&&S.stage%10===0)gm+=50;gems+=gm;if(fc&&Math.random()<.3){const sl=SLOTS[Math.floor(Math.random()*4)].k,gr=rollGrade(Math.min(2,S.stage/40));S.inv[sl][gr]++;drops.push(GR[gr]+' '+SLOTS.find(x=>x.k===sl).n)}S.stage++;S.max=Math.max(S.max,S.stage);S.best=Math.max(S.best||1,S.max);S.kills=0}else{t-=Math.min(t,30+OVH);S.farm=true;S.kills=0}}
+  else{const tk=hp/st.dps+OVH;if(S.farm){const n=Math.floor(t/tk);kills+=n;gold+=n*goldOf(S.stage)*st.gm;t=0}else{const need=10-S.kills,n=Math.min(need,Math.floor(t/tk));kills+=n;gold+=n*goldOf(S.stage)*st.gm;S.kills+=n;t-=n*tk;if(n<need)break}}}
+ S.gold+=gold;S.gem+=gems;S.tot.kills+=kills;S.tot.boss+=bosses;qAdd('kills',kills);qAdd('boss',bosses);B.mon=null;B.spawnT=.3;S.last=Date.now();save();cloudSave(true);rankPush(true);uiStage();hudU(true);renderPanel();
+ if(!pop||sec<20){if(kills)toast('자리 비운 동안 '+kills+'마리 처치 · 🪙 +'+fmt(gold));return}
+ const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),ss=Math.floor(sec%60);const o=$('ov');o.innerHTML='<div style="font-size:52px">💤</div><h2>방치 보상</h2><div style="opacity:.8">'+(h?h+'시간 ':'')+(m?m+'분 ':'')+(h?'':ss+'초 ')+'동안 마검이 혼자 사냥했어</div><div style="font-family:Black Han Sans;font-size:32px;color:#ffe066;text-shadow:0 0 16px #ffaa1a">🪙 +'+fmt(gold)+'</div><div style="font-size:14px;line-height:1.8">⚔️ 몬스터 '+fmt(kills)+'마리 · 👑 보스 '+bosses+'마리'+(S.stage>s0?'<br>📈 스테이지 '+s0+' → <b style="color:#7affa0">'+S.stage+'</b>':'')+(gems?'<br>💎 +'+gems:'')+(drops.length?'<br>🎁 '+drops.join(', '):'')+(S.farm?'<br><span style="color:#ff9a9a">보스에 막혀서 파밍 중 · 강화하고 👑 보스 도전!</span>':'')+'</div>';const b=document.createElement('button');b.className='bigb';b.textContent='받기';b.onclick=()=>{o.classList.remove('on');sfx('clear');coins(BW/2,BH/2,20)};o.appendChild(b);o.classList.add('on')}
 /* gps tracking */
 let gpsT=0;function trackGps(dt){gpsT+=dt;if(gpsT>=10){const r=(S._gold||0)/gpsT;S.gps=S.gps?S.gps*.7+r*.3:r;S._gold=0;gpsT=0}}
 
@@ -400,7 +408,7 @@ function renderRank(p){p.insertAdjacentHTML('beforeend','<div class="sect">🏆 
 /* ================= LAYOUT & LOOP ================= */
 function resize(){DPR=Math.min(2,devicePixelRatio||1);const app=$('app').getBoundingClientRect();BW=app.width;BH=Math.round(Math.max(230,Math.min(BW*.68,innerHeight*.4)));GY=BH*.8;bc.width=Math.round(BW*DPR);bc.height=Math.round(BH*DPR);bc.style.height=BH+'px';for(const k in LAY)delete LAY[k];B.hero.x=hx();B.hero.y=hy();if(B.mon){B.mon.tx=BW*.7;if(!B.walk)B.mon.x=B.mon.tx}fxResize()}
 let last=0,acc=0;
-function frame(ts){const dt=Math.min(.05,(ts-last)/1000||0);last=ts;bstep(dt);trackGps(dt);const t=ts/1000;bdraw(t);
+function frame(ts){const gap=last?(ts-last)/1000:0;if(gap>2&&!document.hidden&&!HIDE_AT)catchUp(gap,gap>=20);const dt=Math.min(.05,(ts-last)/1000||0);last=ts;bstep(dt);trackGps(dt);const t=ts/1000;bdraw(t);
  /* coins & sparks */
  const tr=$('pG').getBoundingClientRect(),tx=tr.left+16,ty=tr.top+tr.height/2;fg.clearRect(0,0,innerWidth,innerHeight);
  for(const c of CO){c.t+=dt;if(c.sp){c.x+=c.vx*dt;c.y+=c.vy*dt;c.vy+=300*dt;c.vx*=.97;c.l=(c.l==null?1:c.l)-dt*.9;if(c.l<=0)c.done=1;fg.globalCompositeOperation='lighter';gl(fg,c.c,c.x,c.y,8,c.l);fg.globalCompositeOperation='source-over';continue}
@@ -410,5 +418,5 @@ function frame(ts){const dt=Math.min(.05,(ts-last)/1000||0);last=ts;bstep(dt);tr
 document.addEventListener('pointerdown',ac,{once:true});
 bc.addEventListener('pointerdown',()=>{ac();if(B.mon&&!B.mon.dead&&!B.walk&&B.hero.mode==='idle'){B.atkT=99}});
 load();qReset();$('acct').onclick=acctOv;addEventListener('resize',resize);resize();uiStage();uiSkills();renderPanel();hudU(true);offline();requestAnimationFrame(frame);initFB();
-window.__mg={FB:FB,enhTry:enhTry,petGacha:petGacha,applySave:applySave,S:()=>S,B:B,step:bstep,stats:stats,fmt:fmt,gacha:gacha,newMon:newMon,useSkill:useSkill,UPG:UPG,save:save};
+window.__mg={catchUp:catchUp,FB:FB,enhTry:enhTry,petGacha:petGacha,applySave:applySave,S:()=>S,B:B,step:bstep,stats:stats,fmt:fmt,gacha:gacha,newMon:newMon,useSkill:useSkill,UPG:UPG,save:save};
 })();
