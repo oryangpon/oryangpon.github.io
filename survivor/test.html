@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>낙서 서바이벌</title>
-<meta name="theme-color" content="#0e0d14">
+<meta name="theme-color" content="#0e0d14"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="낙서 서바이벌">
 <meta name="description" content="낙서 서바이벌 - 공책 속 낙서 괴물을 문구류 무기로 쓸어버리는 뱀서류 웹게임. 설치 없이 폰·PC 브라우저에서 바로 플레이.">
 <meta property="og:title" content="낙서 서바이벌">
 <meta property="og:description" content="30분을 버티고 백지의 군주를 쓰러뜨려라. 연필, 지우개, 컴퍼스로 각성하는 뱀서류 웹게임.">
@@ -680,7 +680,7 @@ h2{font:400 32px/1.1 "Black Han Sans",sans-serif;margin:0 0 14px;color:#fff}
 .uDet span{flex:0 0 92px;color:#a8a0c0}.uDet b{flex:1;word-break:break-all;font-weight:600}
 #skRow .sk{position:relative}
 #shop .shopl{max-height:min(66vh,640px)}
-</style>
+#pwaBtn{display:block;margin:2px auto 8px;min-height:32px;padding:4px 16px;border-radius:99px;font-size:13px;background:linear-gradient(180deg,#9ad8ff,#3a8ad0);color:#04121f;font-weight:700;border:2px solid #07060b}</style>
 </head>
 <body>
 <div id="load"><div class="ldArt"><canvas id="ldCv" width="720" height="460"></canvas><h1>낙서 <span>서바이벌</span></h1></div><div class="lbar"><i id="ldBar"></i></div><div class="lpc" id="ldTx">불러오는 중… 0%</div><div class="tip" id="ldTip"></div></div>
@@ -5542,6 +5542,18 @@ function xmAura(p){if(p.skin!=='nut'&&p.skin!=='snow'||p.down)return;const T=G.t
   if(p.skin==='snow'){for(let i=0;i<14;i++){const u=(T*.25+i/14)%1,x=p.x+Math.sin(i*2.7+T*.6)*70,y=p.y-110+u*150;ctx.globalAlpha=Math.sin(u*Math.PI);ctx.save();ctx.translate(x,y);ctx.rotate(T+i);ctx.strokeStyle='#ffffff';ctx.lineWidth=1.3;for(let j=0;j<3;j++){ctx.rotate(Math.PI/3);ctx.beginPath();ctx.moveTo(-4-(i%3),0);ctx.lineTo(4+(i%3),0);ctx.stroke()}ctx.restore()}}
   else{for(let i=0;i<8;i++){const a=T*1.1+i/8*TAU,x=p.x+Math.cos(a)*34,y=p.y-18+Math.sin(a)*13;ctx.globalAlpha=.9;ctx.drawImage(glowDot(hexA(i%2?P0[1]:P0[2],.8),7),x-14,y-14);ctx.fillStyle=i%2?P0[1]:'#ffffff';ctx.beginPath();ctx.arc(x,y,2,0,TAU);ctx.fill()}}
   ctx.globalAlpha=1;ctx.save();ctx.translate(p.x,p.y+18);ctx.scale(1,.34);const u=(T*.7)%1;ctx.strokeStyle=hexA(P0[1],(1-u)*.6);ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,0,20+u*50,0,TAU);ctx.stroke();ctx.restore();ctx.restore()}
+
+
+/* ---------- 앱처럼 설치 (PWA) ---------- */
+let PWA_EV=null;
+const pwaSA=()=>{try{return matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){return false}};
+const pwaIOS=()=>{const u=navigator.userAgent||'';return u.includes('iPhone')||u.includes('iPad')||(u.includes('Macintosh')&&navigator.maxTouchPoints>1)};
+function pwaBtn(){if(pwaSA())return;const w=$('wal');if(!w||$('pwaBtn'))return;if(!PWA_EV&&!pwaIOS())return;const b=document.createElement('button');b.type='button';b.id='pwaBtn';b.textContent='📲 앱으로 설치';
+  b.onclick=async()=>{if(PWA_EV){PWA_EV.prompt();try{const r=await PWA_EV.userChoice;if(r&&r.outcome==='accepted'){toast('설치 완료! 홈 화면에서 바로 켤 수 있어요',true);b.remove()}}catch(e){}PWA_EV=null}else toast('Safari 아래 공유 버튼 → "홈 화면에 추가"를 눌러주세요',true)};w.after(b)}
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();PWA_EV=e;pwaBtn()});
+addEventListener('appinstalled',()=>{const b=$('pwaBtn');if(b)b.remove()});
+if('serviceWorker' in navigator){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
+setTimeout(pwaBtn,1500);
 
 })();
 
