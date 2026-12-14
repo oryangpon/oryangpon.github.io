@@ -1,5 +1,4 @@
 User-agent: *
 Allow: /
-Disallow: /survivor/test.html
 
 Sitemap: https://oryangpon.github.io/sitemap.xml
