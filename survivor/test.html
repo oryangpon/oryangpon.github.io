@@ -5548,8 +5548,8 @@ function xmAura(p){if(p.skin!=='nut'&&p.skin!=='snow'||p.down)return;const T=G.t
 let PWA_EV=null;
 const pwaSA=()=>{try{return matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){return false}};
 const pwaIOS=()=>{const u=navigator.userAgent||'';return u.includes('iPhone')||u.includes('iPad')||(u.includes('Macintosh')&&navigator.maxTouchPoints>1)};
-function pwaBtn(){if(pwaSA())return;const w=$('wal');if(!w||$('pwaBtn'))return;if(!PWA_EV&&!pwaIOS())return;const b=document.createElement('button');b.type='button';b.id='pwaBtn';b.textContent='📲 앱으로 설치';
-  b.onclick=async()=>{if(PWA_EV){PWA_EV.prompt();try{const r=await PWA_EV.userChoice;if(r&&r.outcome==='accepted'){toast('설치 완료! 홈 화면에서 바로 켤 수 있어요',true);b.remove()}}catch(e){}PWA_EV=null}else toast('Safari 아래 공유 버튼 → "홈 화면에 추가"를 눌러주세요',true)};w.after(b)}
+function pwaBtn(){if(pwaSA())return;const w=$('wal');if(!w||$('pwaBtn'))return;const b=document.createElement('button');b.type='button';b.id='pwaBtn';b.textContent='📲 앱으로 설치';
+  b.onclick=async()=>{if(PWA_EV){PWA_EV.prompt();try{const r=await PWA_EV.userChoice;if(r&&r.outcome==='accepted'){toast('설치 완료! 홈 화면에서 바로 켤 수 있어요',true);b.remove()}}catch(e){}PWA_EV=null}else if(pwaIOS())toast('Safari 아래 공유 버튼 → "홈 화면에 추가"를 눌러주세요',true);else toast('브라우저 메뉴(⋮) → "앱 설치" 또는 "홈 화면에 추가"를 눌러주세요',true)};w.after(b)}
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();PWA_EV=e;pwaBtn()});
 addEventListener('appinstalled',()=>{const b=$('pwaBtn');if(b)b.remove()});
 if('serviceWorker' in navigator){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
