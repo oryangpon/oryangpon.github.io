@@ -989,8 +989,9 @@ function slitEyes(g,cx,cy,sp,w,col,tilt=.35){g.save();g.shadowColor=col;g.shadow
 function sprite(R,draw){
   const pad=14,S=R+pad,sc=2,c=document.createElement('canvas');c.width=c.height=S*2*sc;const g=c.getContext('2d');g.scale(sc,sc);g.lineJoin=g.lineCap='round';draw(g,S,S);
   const w=document.createElement('canvas');w.width=w.height=c.width;const h=w.getContext('2d');h.drawImage(c,0,0);h.globalCompositeOperation='source-in';h.fillStyle='#fff';h.fillRect(0,0,w.width,w.height);
-  return {c,w,S};
+  const o={c,w,S};SPRL.push([R,draw,o]);return o;
 }
+var SPRL=[];
 function body(g,fill,stroke,glow,pathFn){g.save();g.shadowColor=glow;g.shadowBlur=12;pathFn();g.fillStyle=fill;g.fill();g.restore();pathFn();g.strokeStyle=stroke;g.lineWidth=2.2;g.stroke()}
 const SPR={
   blob:sprite(16,(g,x,y)=>{body(g,'#1f1830','#9b7bff','#7b5cff',()=>jag(g,x,y,15,9,5,.3));slitEyes(g,x,y-1,5,3.6,'#ff2e4d')}),
@@ -5554,6 +5555,27 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();PWA_EV=e;pwaBtn()}
 addEventListener('appinstalled',()=>{const b=$('pwaBtn');if(b)b.remove()});
 if('serviceWorker' in navigator){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
 setTimeout(pwaBtn,1500);
+
+/* ---------- 안정화: 프레임마다 캔버스 상태 초기화 · 지워진 그림 복구 ---------- */
+let CXD=0;
+{const s0=ctx.save,r0=ctx.restore;ctx.save=function(){CXD++;return s0.call(ctx)};ctx.restore=function(){if(CXD>0)CXD--;return r0.call(ctx)}}
+function cxReset(){let n=0;while(CXD>0&&n<500){ctx.restore();n++}CXD=0;
+  try{ctx.setTransform(DPR*ZM,0,0,DPR*ZM,0,0)}catch(e){}
+  ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';try{ctx.filter='none'}catch(e){}try{ctx.setLineDash([])}catch(e){}ctx.shadowBlur=0;ctx.shadowColor='rgba(0,0,0,0)';ctx.textAlign='start';ctx.textBaseline='alphabetic'}
+function sprRebuild(){for(const q of SPRL){const R=q[0],fn=q[1],o=q[2];try{const c=o.c,g=c.getContext('2d');g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over';g.clearRect(0,0,c.width,c.height);g.scale(2,2);g.lineJoin=g.lineCap='round';fn(g,o.S,o.S);
+    const h=o.w.getContext('2d');h.setTransform(1,0,0,1,0,0);h.globalCompositeOperation='source-over';h.clearRect(0,0,o.w.width,o.w.height);h.drawImage(c,0,0);h.globalCompositeOperation='source-in';h.fillStyle='#fff';h.fillRect(0,0,o.w.width,o.w.height);h.globalCompositeOperation='source-over'}catch(e){}}
+  try{for(const k in GLOW)delete GLOW[k];GLN=0}catch(e){}
+  try{TRC[0]=TRC[1]=null}catch(e){}
+  lastDraw=''}
+const SPRCHK=[];
+function sprAlpha(o){try{const c=o.c,g=c.getContext('2d');return g.getImageData(c.width>>1,c.height>>1,1,1).data[3]}catch(e){return 255}}
+setTimeout(function(){for(const q of SPRL)if(sprAlpha(q[2])>0)SPRCHK.push(q[2])},0);
+let SPRT=0;
+function sprCheck(){if(!SPRCHK.length)return;for(let i=0;i<Math.min(3,SPRCHK.length);i++){const o=SPRCHK[(SPRT+i)%SPRCHK.length];if(sprAlpha(o)===0){sprRebuild();return}}SPRT=(SPRT+3)%SPRCHK.length}
+try{cv.addEventListener('contextrestored',function(){CXD=0;sprRebuild()})}catch(e){}
+document.addEventListener('visibilitychange',function(){if(!document.hidden)setTimeout(sprCheck,200)});
+setInterval(function(){if(!document.hidden)sprCheck()},3000);
+{const o=draw;draw=function(){cxReset();try{o()}catch(e){if(!draw._e){draw._e=1;try{console.error(e)}catch(_){}}}cxReset()}}
 
 })();
 
